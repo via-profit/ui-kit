@@ -102,6 +102,7 @@ const StyledTab = styled.button<StyledProps>`
   justify-content: center;
   gap: 0.5em;
   flex-shrink: 0;
+  min-width: max-content;
   box-sizing: border-box;
   margin: 0;
   padding: ${({ $size }) => `${TAB_SIZES[$size].y} var(--tab-x)`};
@@ -165,23 +166,6 @@ const Tab: React.ForwardRefRenderFunction<HTMLButtonElement, TabProps> = (props,
   const tabRef = React.useRef<HTMLButtonElement | null>(null);
 
   React.useImperativeHandle(ref, () => tabRef.current as HTMLButtonElement);
-
-  // The selected tab is kept visible in the scrolled list
-  React.useEffect(() => {
-    if (isSelected && tabRef.current) {
-      const tab = tabRef.current;
-      const list = tab.parentElement;
-      if (list && list.scrollWidth > list.clientWidth) {
-        const left = tab.offsetLeft - list.offsetLeft;
-        if (left < list.scrollLeft || left + tab.offsetWidth > list.scrollLeft + list.clientWidth) {
-          list.scrollTo({
-            left: left - (list.clientWidth - tab.offsetWidth) / 2,
-            behavior: 'smooth',
-          });
-        }
-      }
-    }
-  }, [isSelected]);
 
   const handleClick: React.MouseEventHandler<HTMLButtonElement> = event => {
     onClick?.(event);

@@ -42,6 +42,18 @@ export type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 
    */
   readonly fullWidth?: boolean;
 
+  /** Horizontal overflow can be scrolled. Default: true */
+  readonly scrollable?: boolean;
+
+  /** Show scroll buttons on overflow, always, or never. Default: 'auto' */
+  readonly scrollButtons?: 'auto' | boolean;
+
+  /** Keep scroll buttons on viewports below 600px. Default: false */
+  readonly allowScrollButtonsMobile?: boolean;
+
+  /** Show the native horizontal scrollbar. Default: false */
+  readonly visibleScrollbar?: boolean;
+
   /**
    * `underline`: the line under the text of the selected tab — the tabs of the page, the list, the window.\
    * `segmented`: the tabs in the pale tray, the selected one is the plate — the short switches
@@ -66,6 +78,8 @@ export type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 
 const StyledTabs = styled.div<{ $orientation: TabsOrientation }>`
   display: ${({ $orientation }) => ($orientation === 'vertical' ? 'flex' : 'block')};
   align-items: flex-start;
+  min-width: 0;
+  max-width: 100%;
 `;
 
 /**
@@ -82,6 +96,10 @@ const Tabs: React.ForwardRefRenderFunction<HTMLDivElement, TabsProps> = (props, 
     orientation = 'horizontal',
     activation = 'auto',
     fullWidth = false,
+    scrollable = true,
+    scrollButtons = 'auto',
+    allowScrollButtonsMobile = false,
+    visibleScrollbar = false,
     variant = 'underline',
     size = 'm',
     color,
@@ -132,6 +150,10 @@ const Tabs: React.ForwardRefRenderFunction<HTMLDivElement, TabsProps> = (props, 
       orientation,
       activation,
       fullWidth,
+      scrollable,
+      scrollButtons,
+      allowScrollButtonsMobile,
+      visibleScrollbar,
       variant,
       size,
       color: $color,
@@ -146,6 +168,10 @@ const Tabs: React.ForwardRefRenderFunction<HTMLDivElement, TabsProps> = (props, 
       orientation,
       activation,
       fullWidth,
+      scrollable,
+      scrollButtons,
+      allowScrollButtonsMobile,
+      visibleScrollbar,
       variant,
       size,
       $color,

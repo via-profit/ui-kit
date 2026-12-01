@@ -3,14 +3,61 @@ import styled from '@emotion/styled';
 import { css } from '@emotion/react';
 
 import { TabsOrientation, TabsVariant, useTabsContext } from './context';
+import { themeFocusRing } from '../ThemeProvider/tokens';
 
 export type TabListProps = React.HTMLAttributes<HTMLDivElement>;
 
-const StyledList = styled.div<{ $orientation: TabsOrientation; $variant: TabsVariant }>`
+const ScrollContainer = styled.div<{ $variant: TabsVariant }>`
+  display: ${({ $variant }) => ($variant === 'segmented' ? 'inline-flex' : 'flex')};
+  align-items: stretch;
+  min-width: 0;
+  max-width: 100%;
+`;
+
+const ScrollButton = styled.button<{ $allowMobile: boolean }>`
+  flex: 0 0 2em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  background: none;
+  color: ${({ theme }) => theme.color.textSecondary.toString()};
+  font: inherit;
+  cursor: pointer;
+  &:dir(rtl) {
+    --tabs-arrow-transform: rotate(180deg);
+  }
+  &:hover:not(:disabled) {
+    background-color: ${({ theme }) => theme.color.textPrimary.alpha(0.05).toString()};
+  }
+  &:disabled {
+    opacity: 0.3;
+    cursor: default;
+  }
+  ${({ $allowMobile }) =>
+    !$allowMobile &&
+    css`
+      @media (max-width: 599.95px) {
+        display: none;
+      }
+    `}
+  ${({ theme }) => themeFocusRing(theme)}
+`;
+
+const StyledList = styled.div<{
+  $orientation: TabsOrientation;
+  $variant: TabsVariant;
+  $scrollable: boolean;
+  $visibleScrollbar: boolean;
+}>`
   display: flex;
   box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
   gap: 0.25em;
-  ${({ $orientation }) =>
+  ${({ $orientation, $scrollable, $visibleScrollbar }) =>
     $orientation === 'vertical'
       ? css`
           flex-direction: column;
@@ -18,12 +65,15 @@ const StyledList = styled.div<{ $orientation: TabsOrientation; $variant: TabsVar
         `
       : css`
           flex-direction: row;
-          /* Many tabs on the narrow screen scroll instead of breaking the layout */
-          overflow-x: auto;
-          scrollbar-width: none;
-          &::-webkit-scrollbar {
-            display: none;
-          }
+          flex: 1 1 auto;
+          overflow-x: ${$scrollable ? 'auto' : 'hidden'};
+          ${!$visibleScrollbar &&
+          css`
+            scrollbar-width: none;
+            &::-webkit-scrollbar {
+              display: none;
+            }
+          `}
         `}
   ${({ theme, $orientation, $variant }) =>
     $variant === 'segmented'
@@ -54,12 +104,137 @@ const getEnabledTabs = (list: HTMLElement) =>
   );
 
 const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (props, ref) => {
-  const { children, onKeyDown, ...nativeProps } = props;
-  const { orientation, variant, activation, value, isUncontrolledEmpty, selectInitial } =
-    useTabsContext('TabList');
+  const { children, onKeyDown, onScroll, ...nativeProps } = props;
+  const {
+    orientation,
+    variant,
+    activation,
+    value,
+    isUncontrolledEmpty,
+    selectInitial,
+    scrollable,
+    scrollButtons,
+    allowScrollButtonsMobile,
+    visibleScrollbar,
+  } = useTabsContext('TabList');
+  const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const [scrollState, setScrollState] = React.useState({
+    overflow: false,
+    start: false,
+    end: false,
+  });
+  const horizontal = orientation === 'horizontal';
+  const showButtons =
+    horizontal &&
+    scrollable &&
+    (scrollButtons === true || (scrollButtons === 'auto' && scrollState.overflow));
   const listRef = React.useRef<HTMLDivElement | null>(null);
 
   React.useImperativeHandle(ref, () => listRef.current as HTMLDivElement);
+
+  const updateScrollState = React.useCallback(() => {
+    const list = listRef.current;
+    const container = containerRef.current;
+    if (!list || !container) {
+      return;
+    }
+    const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter(
+      tab => tab.closest('[role="tablist"]') === list,
+    );
+    const bounds = list.getBoundingClientRect();
+    const rtl = getComputedStyle(list).direction === 'rtl';
+    const first = tabs[0]?.getBoundingClientRect();
+    const last = tabs[tabs.length - 1]?.getBoundingClientRect();
+    const next = {
+      // Compare with the whole row so auto buttons disappear once their space is no longer needed.
+      overflow: list.scrollWidth > container.clientWidth + 1,
+      start: !!first && (rtl ? first.right > bounds.right + 1 : first.left < bounds.left - 1),
+      end: !!last && (rtl ? last.left < bounds.left - 1 : last.right > bounds.right + 1),
+    };
+    setScrollState(previous =>
+      previous.overflow === next.overflow &&
+      previous.start === next.start &&
+      previous.end === next.end
+        ? previous
+        : next,
+    );
+  }, []);
+
+  const revealTab = React.useCallback(
+    (tab: HTMLElement) => {
+      const list = listRef.current;
+      if (!list || !horizontal || !scrollable) {
+        return;
+      }
+      const bounds = list.getBoundingClientRect();
+      const target = tab.getBoundingClientRect();
+      const delta =
+        target.width > bounds.width
+          ? target.left - bounds.left
+          : target.left < bounds.left
+            ? target.left - bounds.left
+            : target.right > bounds.right
+              ? target.right - bounds.right
+              : 0;
+      if (delta) {
+        list.scrollBy({ left: delta, behavior: 'instant' });
+      }
+    },
+    [horizontal, scrollable],
+  );
+
+  React.useLayoutEffect(() => {
+    if (!horizontal) {
+      return undefined;
+    }
+    const list = listRef.current;
+    if (!list) {
+      return undefined;
+    }
+    const update = () => {
+      updateScrollState();
+      const selected = getEnabledTabs(list).find(
+        tab => tab.getAttribute('aria-selected') === 'true',
+      );
+      if (selected) {
+        revealTab(selected);
+      }
+    };
+    update();
+    const resize = new ResizeObserver(update);
+    const observe = () => {
+      resize.disconnect();
+      resize.observe(list);
+      if (containerRef.current) {
+        resize.observe(containerRef.current);
+      }
+      Array.from(list.children).forEach(child => resize.observe(child));
+    };
+    observe();
+    const mutation = new MutationObserver(() => {
+      observe();
+      update();
+    });
+    mutation.observe(list, { childList: true, subtree: true, characterData: true });
+
+    return () => {
+      resize.disconnect();
+      mutation.disconnect();
+    };
+  }, [horizontal, value, children, showButtons, updateScrollState, revealTab]);
+
+  const scroll = (direction: number) => {
+    const list = listRef.current;
+    if (list) {
+      const rtl = getComputedStyle(list).direction === 'rtl';
+      list.scrollBy({
+        left: direction * (rtl ? -1 : 1) * list.clientWidth * 0.8,
+        behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches
+          ? 'instant'
+          : 'smooth',
+      });
+    }
+  };
 
   // The tab order needs one focusable tab. Normally it is the selected one,
   // without it — the first enabled tab
@@ -97,8 +272,9 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
       return;
     }
 
-    const prevKey = orientation === 'vertical' ? 'ArrowUp' : 'ArrowLeft';
-    const nextKey = orientation === 'vertical' ? 'ArrowDown' : 'ArrowRight';
+    const rtl = getComputedStyle(list).direction === 'rtl';
+    const prevKey = orientation === 'vertical' ? 'ArrowUp' : rtl ? 'ArrowRight' : 'ArrowLeft';
+    const nextKey = orientation === 'vertical' ? 'ArrowDown' : rtl ? 'ArrowLeft' : 'ArrowRight';
     let nextIndex: number;
 
     switch (event.key) {
@@ -121,24 +297,85 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
     event.preventDefault();
 
     const target = tabs[nextIndex];
-    target.focus();
+    target.focus({ preventScroll: true });
+    revealTab(target);
     if (activation === 'auto' && target.dataset.tabValue !== value) {
       target.click();
     }
   };
 
-  return (
+  const list = (
     <StyledList
       role="tablist"
       aria-orientation={orientation}
       {...nativeProps}
       onKeyDown={handleKeyDown}
+      onScroll={event => {
+        updateScrollState();
+        onScroll?.(event);
+      }}
       $orientation={orientation}
       $variant={variant}
+      $scrollable={scrollable}
+      $visibleScrollbar={visibleScrollbar}
       ref={listRef}
     >
       {children}
     </StyledList>
+  );
+
+  if (!horizontal) {
+    return list;
+  }
+
+  return (
+    <ScrollContainer ref={containerRef} $variant={variant}>
+      {showButtons && (
+        <ScrollButton
+          type="button"
+          aria-label="Scroll tabs backward"
+          disabled={!scrollState.start}
+          $allowMobile={allowScrollButtonsMobile}
+          onClick={() => scroll(-1)}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+            style={{ transform: 'var(--tabs-arrow-transform)' }}
+          >
+            <path d="m14 6-6 6 6 6" />
+          </svg>
+        </ScrollButton>
+      )}
+      {list}
+      {showButtons && (
+        <ScrollButton
+          type="button"
+          aria-label="Scroll tabs forward"
+          disabled={!scrollState.end}
+          $allowMobile={allowScrollButtonsMobile}
+          onClick={() => scroll(1)}
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            aria-hidden="true"
+            style={{ transform: 'var(--tabs-arrow-transform)' }}
+          >
+            <path d="m10 6 6 6-6 6" />
+          </svg>
+        </ScrollButton>
+      )}
+    </ScrollContainer>
   );
 };
 

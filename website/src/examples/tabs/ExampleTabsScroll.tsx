@@ -15,7 +15,13 @@ const ExampleTabsScroll: React.FC = () => {
 
   return (
     <Narrow>
-      <Tabs defaultValue="0" activation="manual">
+      <Tabs
+        defaultValue="0"
+        activation="manual"
+        scrollable
+        scrollButtons="auto"
+        allowScrollButtonsMobile
+      >
         <TabList aria-label={intl.formatMessage({ defaultMessage: 'Месяц отчёта' })}>
           {months.map((month, index) => (
             <Tab key={month} value={String(index)}>
