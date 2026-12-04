@@ -831,6 +831,8 @@ const MenuContainer = React.forwardRef(
         items.map((item, index) =>
           // the separator stays among the children: the index of the child is the index of the item
           !isOption(index) ? (
+            // The separator is a positional delimiter of the list: the index is its identity
+            // eslint-disable-next-line react/no-array-index-key
             <SeparatorComponent key={index} />
           ) : (
             children(

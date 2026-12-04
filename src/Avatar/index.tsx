@@ -1,6 +1,7 @@
 import React from 'react';
-import styled from '@emotion/styled';
-import { useTheme, css } from '@emotion/react';
+import styled from '../ThemeProvider/styled';
+import { css } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Color from '../Color';
 import AvatarBase, { AvatarBaseProps } from './AvatarBase';
@@ -23,7 +24,7 @@ const StyledAvatarBase = styled(AvatarBase)<StyledProps>`
   }
   &:focus-visible {
     outline-color: ${({ theme, $background }) =>
-      $background.rgbString() === theme.color.accentPrimary.rgbString()
+      $background.toRgbString() === theme.color.accentPrimary.toRgbString()
         ? theme.color.textPrimary.toString()
         : theme.color.accentPrimary.toString()};
   }
@@ -109,7 +110,7 @@ const Avatar: React.ForwardRefRenderFunction<HTMLSpanElement, AvatarProps> = (pr
             $background = Color.fromString(color);
           }
         } catch (err) {
-          console.error(`invalid color value «${color}»`);
+          console.warn(`invalid color value «${color}»`);
         }
 
         return {

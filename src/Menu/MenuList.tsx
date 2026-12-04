@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import { AnchorPos } from '../Popper';
 import { css } from '@emotion/react';

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTheme } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Color from '../Color';
 
@@ -21,7 +21,7 @@ const useTabsColor = (color: 'default' | 'primary' | 'secondary' | string | unde
         try {
           return Color.fromString(String(color));
         } catch (err) {
-          console.error(`invalid color value «${color}»`);
+          console.warn(`invalid color value «${color}»`);
 
           return theme.color.accentPrimary;
         }

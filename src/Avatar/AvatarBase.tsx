@@ -33,11 +33,12 @@ export interface AvatarBaseProps extends Omit<AvatarNativeProps, 'color'> {
   readonly variant?: 'circular' | 'rounded' | 'square';
 
   /**
-   * Avatar size variant\
+   * Avatar size: `small` (2em), `medium` (2.5em), `large` (3.5em)
+   * or any CSS length (`'48px'`, `'3rem'`)\
    * \
-   * **Default**: `2.5em`
+   * **Default**: `medium`
    */
-  readonly size?: string;
+  readonly size?: AvatarContainerProps['size'];
 
   /**
    * Show avatar online badge\

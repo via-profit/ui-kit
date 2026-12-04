@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTheme } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Color from '../Color';
 import type { SwitchProps } from './index';
@@ -22,7 +22,7 @@ const useSwitchColor = (color: SwitchProps['color']): Color => {
         try {
           return Color.fromString(String(color));
         } catch (err) {
-          console.error(`invalid color value «${color}»`);
+          console.warn(`invalid color value «${color}»`);
 
           return theme.color.accentPrimary;
         }

@@ -14,6 +14,7 @@ import usePagination, {
   PaginationNavigationKind,
 } from './usePagination';
 import getPaginationItems from './getPaginationItems';
+import type { ColorProp } from '../Color';
 
 export * from './usePagination';
 export * from './PaginationContainer';
@@ -25,7 +26,7 @@ export { usePagination, getPaginationItems };
 
 type ButtonVariant = NonNullable<ButtonProps['variant']>;
 
-export type PaginationColor = 'default' | 'primary' | 'secondary' | string;
+export type PaginationColor = ColorProp;
 
 export type PaginationProps = Omit<React.HTMLAttributes<HTMLElement>, 'onChange' | 'color'> &
   UsePaginationParams & {

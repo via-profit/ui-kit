@@ -1,7 +1,8 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
+import { sizeValue, type Size } from '../ThemeProvider/size';
 
-export type PaginationSize = 'medium' | 'small';
+export type PaginationSize = Size;
 
 export type PaginationContainerProps = React.HTMLAttributes<HTMLElement> & {
   readonly size?: PaginationSize;
@@ -12,7 +13,7 @@ type StyledProps = {
 };
 
 /**
- * The sizes of the buttons are in `em`, so the small variant only changes the font size.
+ * The sizes of the buttons are in `em`, so the size only changes the font size.
  * The height of the buttons is the height of the controls: `theme.padding.control`
  */
 const StyledNav = styled.nav<StyledProps>`
@@ -20,7 +21,7 @@ const StyledNav = styled.nav<StyledProps>`
   align-items: center;
   flex-wrap: wrap;
   gap: 0.5em;
-  font-size: ${({ $size }) => ($size === 'small' ? '0.8em' : '1em')};
+  font-size: ${({ $size }) => sizeValue($size, { small: '0.8em', medium: '1em', large: '1.2em' })};
 `;
 
 const PaginationContainer: React.ForwardRefRenderFunction<HTMLElement, PaginationContainerProps> = (

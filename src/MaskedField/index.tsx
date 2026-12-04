@@ -6,11 +6,17 @@ import TextField, { TextFieldProps } from '../TextField';
 export * from './useMasked';
 export type GetMask = (input: string) => Mask;
 
-export interface MaskedFieldProps extends Omit<TextFieldProps, 'value' | 'onChange'> {
+export interface MaskedFieldProps
+  extends Omit<TextFieldProps, 'value' | 'onChange' | 'defaultValue'> {
   /**
-   * Field value
+   * The field value (controlled mode). Pass it together with `onChange`
    */
-  readonly value: string | null;
+  readonly value?: string | null;
+
+  /**
+   * The initial value of the uncontrolled field
+   */
+  readonly defaultValue?: string | null;
 
   /**
    * An array of RegExp or a function that returns an array of RegExp
@@ -21,7 +27,7 @@ export interface MaskedFieldProps extends Omit<TextFieldProps, 'value' | 'onChan
    * Function will be called when field value was changed.\
    * `event.currentTarget.value` already contains the formatted text
    */
-  readonly onChange: (
+  readonly onChange?: (
     payload: FormatParsedPayload,
     event: React.ChangeEvent<HTMLInputElement>,
   ) => void;
@@ -41,7 +47,16 @@ const MaskedField: React.ForwardRefRenderFunction<HTMLDivElement, MaskedFieldPro
   props,
   ref,
 ) => {
-  const { value: propValue, mask, parseInput, onChange, transform, ...nativeProps } = props;
+  const {
+    value: propValue,
+    defaultValue,
+    mask,
+    parseInput,
+    onChange,
+    transform,
+    ...nativeProps
+  } = props;
+  const isControlled = typeof propValue !== 'undefined';
 
   const masked = useMasked();
   const parseInputFn = parseInput || masked.parseInput;
@@ -65,15 +80,21 @@ const MaskedField: React.ForwardRefRenderFunction<HTMLDivElement, MaskedFieldPro
     [getMask, parseInputFn, masked],
   );
 
-  const [inputValue, setInputValue] = React.useState(getInputValue(propValue || ''));
+  const [inputValue, setInputValue] = React.useState(() =>
+    getInputValue((isControlled ? propValue : defaultValue) || ''),
+  );
 
-  // Обновление при изменении внешнего значения
+  // The uncontrolled field keeps its own text: only the controlled one follows the prop
   React.useEffect(() => {
+    if (!isControlled) {
+      return;
+    }
+
     if (lastPropValue.current !== propValue) {
       lastPropValue.current = propValue;
       setInputValue(getInputValue(propValue || ''));
     }
-  }, [propValue, getInputValue]);
+  }, [isControlled, propValue, getInputValue]);
 
   const handleOnChange: React.ChangeEventHandler<HTMLInputElement> = React.useCallback(
     event => {
@@ -92,7 +113,7 @@ const MaskedField: React.ForwardRefRenderFunction<HTMLDivElement, MaskedFieldPro
       // this makes the event consistent with the payload
       event.currentTarget.value = finalText;
 
-      onChange(
+      onChange?.(
         {
           caret: formatted.caret,
           isValid: formatted.isValid,

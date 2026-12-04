@@ -25,7 +25,7 @@ npm install @via-profit/ui-kit @emotion/react @emotion/styled react react-dom
 
 ## Тема оформления
 
-Компоненты берут цвета, скругления и `z-index` из темы, поэтому оберните приложение в `<ThemeProvider>`. Без него компоненты не отобразятся. Тема создаётся функцией `createTheme`. Её параметры, тёмная тема и переключение тем описаны в разделе [Темы оформления](./theming/README.md).
+Компоненты берут цвета, скругления и `z-index` из темы, поэтому оберните приложение в `<ThemeProvider>`. Без провайдера они отрисуются темой по умолчанию и один раз предупредят в консоли, но для своего оформления провайдер нужен. Тема создаётся функцией `createTheme`. Её параметры, тёмная тема и переключение тем описаны в разделе [Темы оформления](./theming/README.md).
 
 ```tsx
 import React from 'react';
@@ -50,18 +50,7 @@ createRoot(document.getElementById('app')!).render(
 
 ### Типы темы для TypeScript
 
-Чтобы TypeScript знал поля темы в `styled` и `useTheme`, добавьте в проект файл объявлений, например `src/emotion.d.ts`:
-
-```ts
-import '@emotion/react';
-import type { UITheme } from '@via-profit/ui-kit/ThemeProvider';
-
-declare module '@emotion/react' {
-  export interface Theme extends UITheme {}
-}
-```
-
-После этого `theme.color.accentPrimary` и другие поля темы будут типизированы:
+Аугментация `Theme` для `@emotion/react` уже входит в пакет: отдельный файл объявлений в проекте не нужен. После импорта любого компонента кита поля темы в `styled` и `useTheme` типизированы:
 
 ```tsx
 const Title = styled.h2`
@@ -197,6 +186,8 @@ const ProfilePage: React.FC = () => (
 
 - Основы
   - [Темы оформления](./theming/README.md) — тема приложения: цвета, скругления, тёмная тема
+  - [Серверный рендеринг](./ssr/README.md) — SSR и гидрация: тема, стили Emotion, Next.js
+  - [Миграция между версиями](./migration/README.md) — что изменилось и как перейти на 0.15
   - [Типографика](./typography/README.md) — заголовки, абзацы, списки и цитаты
   - [Цвета](./color/README.md) — работа с цветом: контраст, затемнение, генерация палитр
 - Кнопки
@@ -221,6 +212,7 @@ const ProfilePage: React.FC = () => (
   - [Аватар](./avatar/README.md) — фото или инициалы пользователя
   - [Бейдж](./badge/README.md) — метки, теги и фильтры
   - [Заглушка загрузки](./skeleton/README.md) — серые фигуры на месте загружаемого содержимого
+  - [Изображение](./image/README.md) — картинка с заглушкой и оформлением темы
   - [Индикатор загрузки](./loading-indicator/README.md) — спиннер и слой загрузки
   - [Информер](./info-note/README.md) — короткий текст в форме или карточке, который важно увидеть сразу
   - [Пагинация](./pagination/README.md) — переключение страниц длинного списка
@@ -242,5 +234,7 @@ const ProfilePage: React.FC = () => (
   - [Уведомления](./toast/README.md) — короткие сообщения о результате действия, замена react-toastify
   - [Popper](./popper/README.md) — всплывающий элемент, привязанный к другому
 - Утилиты
+  - [Без SSR](./no-ssr/README.md) — содержимое только в браузере, без расхождений гидрации
+  - [Граница ошибок](./error-boundary/README.md) — запасной экран вместо упавшей части дерева
   - [Клик вне области](./click-outside/README.md) — реакция на клик за пределами элемента
   - [Подсветка подстроки](./highlighted/README.md) — выделение найденного текста

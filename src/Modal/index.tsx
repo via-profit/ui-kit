@@ -43,7 +43,7 @@ const Modal: React.FC<ModalProps> = props => {
     return <MessageBox {...props} />;
   }
   if (isDrawer(props)) {
-    return <Drawer {...(props as any)} />;
+    return <Drawer {...props} />;
   }
   const { variant } = props;
 

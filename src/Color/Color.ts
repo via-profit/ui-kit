@@ -1,4 +1,4 @@
-import { ColorParser, ParsedColor } from './ColorParser';
+import { ColorParser } from './ColorParser';
 import { ColorGenerator, PaletteName } from './ColorGenerator';
 
 export type ColorFormat = 'rgb' | 'rgba' | 'hex' | 'hsl' | 'hsla';
@@ -224,7 +224,6 @@ export class Color {
     }
   }
 
-
   public toRgbString(includeAlpha: boolean = true): string {
     if (includeAlpha) {
       return `rgba(${this._r}, ${this._g}, ${this._b}, ${this._a})`;
@@ -232,7 +231,6 @@ export class Color {
 
     return `rgb(${this._r}, ${this._g}, ${this._b})`;
   }
-
 
   public toHexString(includeAlpha: boolean = false): string {
     const toHex = (n: number) => {
@@ -249,7 +247,6 @@ export class Color {
 
     return hex;
   }
-
 
   public toHslString(includeAlpha: boolean = true): string {
     const [h, s, l] = this.toHsl();
@@ -301,130 +298,5 @@ export class Color {
 
   private clamp(value: number, min: number, max: number): number {
     return Math.max(min, Math.min(max, value));
-  }
-
-
-  // #region Deprecated methods
-
-  /**
-   * @deprecated Use {@link Color.toRgbString} instead
-   */
-  public rgbString(): string {
-    return this.toRgbString();
-  }
-
-  /**
-   * @deprecated Use {@link Color.toHslString} instead
-   */
-  public hslString(): string {
-    return this.toHslString();
-  }
-
-  /**
-   * @deprecated Use {@link Color.toHexString} instead
-   */
-  public hexString(): string {
-    return this.toHexString();
-  }
-
-  /**
-   * @deprecated Use getters `color.r`, `color.g`, `color.b`, `color.a` instead.
-   * This method will be removed in future versions.
-   *
-   * @returns {ParsedColor} Object with r, g, b, a properties
-   */
-  public rgb(): ParsedColor {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(
-        '[Color] rgb() is deprecated. Use getters color.r, color.g, color.b, color.a.',
-      );
-    }
-
-    // Возвращаем копию текущих значений для обратной совместимости
-    return {
-      r: this._r,
-      g: this._g,
-      b: this._b,
-      a: this._a,
-    };
-  }
-
-  /**
-   * @deprecated Use {@Link Color.fromString} or {@Link ColorParser.parse} instead.
-   */
-  public static parseColor(value: string): ParsedColor {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(
-        '[Color] parseColor() is deprecated. ' +
-        'Use Color.fromString(value) or ' +
-        'ColorParser.parse(value).',
-      );
-    }
-
-    try {
-      return ColorParser.parse(value);
-    } catch (error) {
-      console.error(`Failed to parse color value «${value}»`);
-
-      return { r: 0, g: 0, b: 0, a: 1 };
-    }
-  }
-
-  /**
-   * @deprecated Use {@Link Color.fromHsl} or ColorParser.parse() instead.
-   */
-  public static hslToRgb(value: string): ParsedColor {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(
-        '[Color] hslToRgb() is deprecated. ' +
-        'Use Color.fromHsl(value) or ColorParser.parse(value)',
-      );
-    }
-
-    try {
-      return ColorParser.parse(value);
-    } catch (error) {
-      throw new Error(`[@via-profit/ui-kit] «${value}» Is not a valid hsl color`);
-    }
-  }
-
-  /**
-   * @deprecated Use {@Link Color.fromString} with named colors instead.
-   */
-  public static getHextByWebColor(value: string): string | undefined {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(
-        '[Color] getHextByWebColor() is deprecated. ' +
-        'Use Color.fromString(value).toHexString() instead',
-      );
-    }
-
-    return Color.fromString(value).toHexString();
-
-  }
-
-  /**
-   * @deprecated Do not use.
-   */
-  public static intToRGB(i: number): string {
-    if (process.env.NODE_ENV !== 'production') {
-      console.warn(
-        '[Color] intToRGB() is deprecated. Do not use',
-      );
-    }
-
-    // Сохраняем функциональность для обратной совместимости
-    const r = (i >> 16) & 0xFF;
-    const g = (i >> 8) & 0xFF;
-    const b = i & 0xFF;
-
-    return `rgb(${r},${g},${b})`;
-  }
-
-  /**
-   * @deprecated Use {@Link Color.fromUuid}
-   */
-  public static uuidToColor(uuid: string) {
-    return Color.fromUuid(uuid);
   }
 }

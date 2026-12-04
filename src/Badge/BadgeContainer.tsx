@@ -1,15 +1,17 @@
 import React from 'react';
-import styled from '@emotion/styled';
-import { useTheme, css, Theme } from '@emotion/react';
+import styled from '../ThemeProvider/styled';
+import { css, Theme } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Color from '../Color';
 import { themeFocusRing, BORDER_WIDTH } from '../ThemeProvider/tokens';
+import type { ColorProp } from '../Color';
 
 export type BadgeContainerProps = React.HTMLAttributes<HTMLSpanElement> & {
   /**
    * You can pass the primary, default, secondary name of the colors or your specified color value
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
 
   /**
    * Without a variant the container has only the base styles (the bare `BadgeBase`)
@@ -28,7 +30,7 @@ const parseColor = (color: string, fallback: Color) => {
   try {
     return Color.fromString(color);
   } catch (err) {
-    console.error(`invalid color value «${color}»`);
+    console.warn(`invalid color value «${color}»`);
 
     return fallback;
   }
@@ -145,7 +147,7 @@ const StyledBadge = styled.span<StyledProps>`
               &:focus-visible {
                 outline-style: solid;
                 outline-width: 0.14em;
-                outline-color: ${$background.rgbString()};
+                outline-color: ${$background.toRgbString()};
               }
             `
           : css`
@@ -153,7 +155,8 @@ const StyledBadge = styled.span<StyledProps>`
               background-color: ${$background.toString()};
 
               &:focus-visible {
-                outline-color: ${$background.rgbString() === theme.color.accentPrimary.rgbString()
+                outline-color: ${$background.toRgbString() ===
+                theme.color.accentPrimary.toRgbString()
                   ? theme.color.textPrimary.toString()
                   : theme.color.accentPrimary.toString()};
               }

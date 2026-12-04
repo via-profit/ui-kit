@@ -4,6 +4,48 @@
 
 ## Не выпущено
 
+### Добавлено
+
+- **ThemeProvider** теперь необязателен. Без провайдера компоненты оформляются темой по умолчанию (`createTheme()` без переопределений) и один раз предупреждают об этом в консоли; проп `theme` у `<ThemeProvider>` тоже опционален. Частичная тема домешивается поверх темы по умолчанию, поэтому незаданные токены не пропадают. Раньше рендер без провайдера падал с `TypeError: Cannot read properties of undefined`; теперь `styled`-стили и `useTheme` кита получают тему по умолчанию;
+- **ErrorBoundary**: проп `onError` — ошибка передаётся во внешний журнал (например, Sentry) через `componentDidCatch`;
+- **Поля ввода**: `aria-invalid` и `aria-describedby` со ссылкой на текст ошибки у TextField, TextArea, Selectbox, а также у MaskedField, PhoneField, DatePicker и Autocomplete, которые построены на них. `aria-describedby` объединяется с заданным пользователем;
+- Экспортированы `getDefaultTheme` и `resolveTheme` из `@via-profit/ui-kit/ThemeProvider` — тема по умолчанию и её слияние с частичной темой;
+- **Selectbox**, **Autocomplete**, **DatePicker**, **MaskedField** и **PhoneField**: проп `defaultValue` и неуправляемый режим. `value` и `onChange` стали необязательными; без `value` компонент хранит значение сам. Управляемый `value` без `onChange` у Selectbox теперь предупреждает в консоли;
+- **ThemeProvider**: хелпер `createDarkTheme` — тёмная тема с готовыми фоном, поверхностями и текстом; переопределения домешиваются сверху;
+- Единая шкала размеров `Size` (`small` · `medium` · `large`) и хелпер `sizeValue`; `Size`, `SIZES` и `sizeValue` экспортируются из `@via-profit/ui-kit/ThemeProvider`. Pagination поддерживает `large`;
+- Единый тип `ColorProp` для цвета компонентов вместо повторяющихся union'ов; по-прежнему принимает любой CSS-цвет;
+- Аугментация `Theme` для `@emotion/react` теперь поставляется в пакете: `theme` в `styled` и `useTheme` типизирован сразу. Свой `@types/emotion.d.ts` с `interface Theme extends UITheme` больше не нужен — удалите его; если в нём были свои поля, добавляйте их declaration merging'ом, а не вторым `extends`;
+- Документация: разделы `docs/error-boundary`, `docs/image`, `docs/no-ssr`, руководство `docs/ssr` («Серверный рендеринг»), гайд по миграции `docs/migration`, живые примеры на сайте; исправлены ссылки на песочницы из раздела тем; описание работы без `ThemeProvider` приведено к текущему поведению;
+- Юнит-тесты движков на Vitest, jsdom и Testing Library: `Color`, `getPaginationItems`, `useMasked` и шаблоны масок, `useDatePickerFormat`, `useCalendar`, `usePopper`, `spacing`, `getElementRef`, `Slider`, `FileDropzone`, `TabManager`. Тесты лежат рядом с исходниками (`src/**/*.test.ts`), запускаются через `npm test`, в опубликованный пакет не попадают.
+
+### Исправлено
+
+- **ColorGenerator**: `getPalettes()` возвращает копии массивов палитр. Раньше достаточно было изменить полученный объект, чтобы поменялись цвета всех последующих вызовов генератора;
+- **DatePicker**: шаблон с `YYYY` форматируется целиком (`05.12.2026`). Раньше в строке оставался хвост из лишних `YY`;
+- **PhoneField**: удалён шаблон Казахстана с кодом `+997`. Страна осталась на общем коде `+7` (диапазоны 76 и 77), второй шаблон для неё сохранён; примеры в документации обновлены;
+- **PhoneField** и **DatePicker**: из поставляемого кода убраны непечатные комментарии;
+- **ErrorBoundary**: запасной экран больше не создаёт собственную тему и наследует ближайший `<ThemeProvider>`. Тип `onError` и `componentDidCatch` позволяют подключить внешний журнал ошибок;
+- **createTheme**: невалидный цвет больше не роняет создание темы — кит предупреждает и берёт цвет по умолчанию. `shape.radiusFactor` принимает любое число, а не только десятые доли. Убран `as any` в диспетчере Modal — вариант проверяется по типу;
+- Мягкие фоллбеки цвета пишут `console.warn`, а не `console.error`; опечатки в JSDoc и сообщениях исправлены, линтер проходит без предупреждений.
+
+### Удалено
+
+- **Color**: устаревшие методы `rgbString()`, `hslString()`, `hexString()`, `rgb()`, `Color.parseColor()`, `Color.hslToRgb()`, `Color.getHextByWebColor()`, `Color.intToRGB()`, `Color.uuidToColor()`. Замены: `toRgbString()`, `toHslString()`, `toHexString()`, геттеры `r`/`g`/`b`/`a`, `Color.fromString()`, `Color.fromHsl()`, `Color.fromUuid()`;
+- **LoadingIndicator**: именованные `LoadingIndicator`, `StaticLoadingIndicator` и их типы — используйте `Spinner`, `LoadingOverlay` и их типы;
+- **Typography**: `Typography/Base` — используйте `Typography/Span`;
+- **Menu**: тип `MenuItemCommonProps` — используйте `MenuItemProps`;
+- **DatePicker**: опечаточный проп `toodayButtonLabel` — используйте `todayButtonLabel`.
+
+### Изменено
+
+- **Сборка**: в пакет добавлены source maps и declaration maps — стектрейсы и переход к исходникам теперь работают без ручной сборки библиотеки. Тестовые файлы исключены из сборки отдельным `tsconfig.build.json`;
+- **MaskedField**: скомпилированные регэкспы масок кешируются по объекту маски, а не создаются на каждый символ при вводе;
+- `engines` поднят до `node >= 18` (было неточное `>=16.x`), `repository` переведён со `ssh` на `https`;
+- Удалён неиспользуемый корневой `.npmignore`: публикация идёт из `dist/`, конфиг туда не копируется;
+- Внутренние вызовы `Color.rgbString()` заменены на `toRgbString()`; внешний вид не изменился;
+- **Tabs**: размеры переименованы по единой шкале — `size="s"` → `size="small"`, `"m"` → `"medium"`, `"l"` → `"large"`. Старые значения больше не поддерживаются; если размер задавали строкой, замените её;
+- **Avatar** и **Spinner**/**LoadingOverlay** принимают имена `small`/`medium`/`large`; произвольные CSS-длины и числа продолжают работать. `Pagination` принимает `large`.
+
 ## 0.14.0 — 2026-12-01
 
 ### Добавлено

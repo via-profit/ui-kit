@@ -68,7 +68,9 @@ export const ContextProvider: React.FC<ContextProviderProps> = props => {
   // otherwise a stale onRequestClose callback would be called
   const { onRequestClose, closeOnEscape, closeOnOverlayClick, destroyTimeout } = initialState;
   React.useEffect(() => {
-    dispatch(actionSetState({ onRequestClose, closeOnEscape, closeOnOverlayClick, destroyTimeout }));
+    dispatch(
+      actionSetState({ onRequestClose, closeOnEscape, closeOnOverlayClick, destroyTimeout }),
+    );
   }, [onRequestClose, closeOnEscape, closeOnOverlayClick, destroyTimeout]);
 
   return <context.Provider value={{ state, dispatch }}>{children}</context.Provider>;

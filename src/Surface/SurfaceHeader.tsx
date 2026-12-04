@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { themePadding } from '../ThemeProvider/tokens';
 
 export type SurfaceHeaderProps = React.HTMLAttributes<HTMLDivElement> & {

@@ -320,7 +320,6 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
 
   const clampPopperToContainer = React.useCallback(
     (style: { left: number; top: number; width?: number }, popperRect: DOMRect) => {
-
       if (positionStrategy === 'absolute') {
         return style;
       }
@@ -349,11 +348,9 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
       const viewportWidth = window.innerWidth;
       const viewportHeight = window.innerHeight;
 
-      const isWithinHorizontal =
-        left >= viewportMargin && right <= viewportWidth - viewportMargin;
+      const isWithinHorizontal = left >= viewportMargin && right <= viewportWidth - viewportMargin;
 
-      const isWithinVertical =
-        top >= viewportMargin && bottom <= viewportHeight - viewportMargin;
+      const isWithinVertical = top >= viewportMargin && bottom <= viewportHeight - viewportMargin;
 
       return isWithinHorizontal && isWithinVertical;
     },
@@ -459,11 +456,14 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
         }
 
         // Формируем порядок без дубликатов
-        const order = Array.from(new Set([
-          preferredPlacement,
-          ...(alternativePlacements?.filter(p => !p.startsWith('auto') && !p.endsWith('fill')) ?? []),
-          ...(placementsOrder[preferredPlacement] ?? []),
-        ]));
+        const order = Array.from(
+          new Set([
+            preferredPlacement,
+            ...(alternativePlacements?.filter(p => !p.startsWith('auto') && !p.endsWith('fill')) ??
+              []),
+            ...(placementsOrder[preferredPlacement] ?? []),
+          ]),
+        );
 
         for (const p of order) {
           const r = tryPlacement(p);
@@ -486,14 +486,17 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
         const opposite = dir === 'bottom' ? 'top-fill' : 'bottom-fill';
 
         // Формируем порядок: fill сначала, потом обычные позиции из альтернатив, потом дефолтные
-        const order = Array.from(new Set([
-          preferredPlacement,
-          opposite,
-          // Обычные позиции из alternativePlacements (не auto и не fill)
-          ...(alternativePlacements?.filter(p => !p.startsWith('auto') && !p.endsWith('fill')) ?? []),
-          // Обычные позиции из дефолтного порядка (не fill)
-          ...(placementsOrder[preferredPlacement]?.filter(p => !p.endsWith('fill')) ?? []),
-        ]));
+        const order = Array.from(
+          new Set([
+            preferredPlacement,
+            opposite,
+            // Обычные позиции из alternativePlacements (не auto и не fill)
+            ...(alternativePlacements?.filter(p => !p.startsWith('auto') && !p.endsWith('fill')) ??
+              []),
+            // Обычные позиции из дефолтного порядка (не fill)
+            ...(placementsOrder[preferredPlacement]?.filter(p => !p.endsWith('fill')) ?? []),
+          ]),
+        );
 
         for (const p of order) {
           const r = tryPlacement(p as AnchorPos);
@@ -511,6 +514,7 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
         if (!autoFlip) {
           const [, dir = 'bottom'] = preferredPlacement.split('-');
           const defaultPlacement = dir as AnchorPos;
+
           return tryPlacement(defaultPlacement) ?? fallback(defaultPlacement);
         }
 
@@ -519,23 +523,23 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
         const base = alternativePlacements?.length
           ? alternativePlacements
           : [
-            'bottom',
-            'bottom-start',
-            'bottom-end',
-            'bottom-left',
-            'bottom-right',
-            'top',
-            'top-left',
-            'top-right',
-            'top-start',
-            'top-end',
-            'left',
-            'left-top',
-            'left-bottom',
-            'right',
-            'right-top',
-            'right-bottom',
-          ];
+              'bottom',
+              'bottom-start',
+              'bottom-end',
+              'bottom-left',
+              'bottom-right',
+              'top',
+              'top-left',
+              'top-right',
+              'top-start',
+              'top-end',
+              'left',
+              'left-top',
+              'left-bottom',
+              'right',
+              'right-top',
+              'right-bottom',
+            ];
 
         const sorted = [...base].sort((a, b) => {
           const ad = a.split('-')[0];
@@ -543,6 +547,7 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
 
           if (ad === dir && bd !== dir) return -1;
           if (ad !== dir && bd === dir) return 1;
+
           return 0;
         });
 

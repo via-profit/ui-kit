@@ -1,5 +1,5 @@
 import * as React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import Button, { ButtonProps } from '../Button';
 import ButtonTextWrapper from '../Button/ButtonTextWrapper';

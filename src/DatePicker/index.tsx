@@ -1,5 +1,5 @@
 import React, { MouseEventHandler } from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
 
 import Calendar, {
@@ -20,17 +20,25 @@ import useDatePickerFormat from './useDatePickerFormat';
 
 export * from './useDatePickerFormat';
 
-export type DatePickerProps = Omit<TextFieldProps, 'value' | 'onChange' | 'overrides'> & {
+export type DatePickerProps = Omit<
+  TextFieldProps,
+  'value' | 'onChange' | 'overrides' | 'defaultValue'
+> & {
   /**
-   * Current date
+   * The current date (controlled mode). Pass it together with `onChange`
    */
-  readonly value: Date | null;
+  readonly value?: Date | null;
+
+  /**
+   * The initial date of the uncontrolled date picker
+   */
+  readonly defaultValue?: Date | null;
 
   /**
    * Will be invoked when date would be changed.\
    * Receives `null` when the field was cleared
    */
-  readonly onChange: (date: Date | null) => void;
+  readonly onChange?: (date: Date | null) => void;
   /**
    * Date template, e.g. `dd.mm.yyyy` or `yyyy-mm-dd`.\
    * Every char of the template is one char of the field, so use the fixed width parts:
@@ -111,11 +119,6 @@ export type DatePickerProps = Omit<TextFieldProps, 'value' | 'onChange' | 'overr
   readonly todayButtonLabel?: string;
 
   /**
-   * @deprecated Use `todayButtonLabel` instead
-   */
-  readonly toodayButtonLabel?: string;
-
-  /**
    * Heading
    */
   readonly heading?: React.ReactNode;
@@ -157,6 +160,7 @@ const StyledMaskedField = styled(MaskedField)`
 const DatePicker: React.FC<DatePickerProps> = props => {
   const {
     value,
+    defaultValue,
     template,
     onChange,
     calendarButtonTooltip,
@@ -170,7 +174,6 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     displayLeadingZero = false,
     resetButtonLabel,
     todayButtonLabel: todayButtonLabelProp,
-    toodayButtonLabel,
     markToday,
     weekDayLabelFormat,
     heading,
@@ -213,8 +216,6 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     [userInputRef],
   );
 
-  const todayButtonLabel = todayButtonLabelProp ?? toodayButtonLabel;
-
   const calendarOverrides = React.useMemo(() => {
     if (!overrides) {
       return undefined;
@@ -244,32 +245,51 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     return { Input, ErrorText, IconWrapper, InputWrapper, Label, Asterisk, Container };
   }, [overrides]);
 
-  const [currentValue, setCurrentValue] = React.useState(value);
-  const valueRef = React.useRef(value);
+  const isControlled = typeof value !== 'undefined';
+  const [currentValue, setCurrentValue] = React.useState<Date | null>(
+    () => (isControlled ? value : defaultValue) ?? null,
+  );
+  const valueRef = React.useRef<Date | null | undefined>(value);
+
+  // The uncontrolled picker owns its value: the external changes are ignored
+  const commitValue = React.useCallback(
+    (date: Date | null) => {
+      if (!isControlled) {
+        setCurrentValue(date);
+      }
+
+      onChange?.(date);
+    },
+    [isControlled, onChange],
+  );
   const [textFieldRef, setTextFieldRef] = React.useState<HTMLDivElement | null>(null);
-  const [isOpen, setOpenSate] = React.useState(false);
+  const [isOpen, setOpen] = React.useState(false);
   const { getMaskByTemplate, formatInputByTemplate, parseInputByTemplate } = useDatePickerFormat();
 
   React.useEffect(() => {
+    if (!isControlled) {
+      return;
+    }
+
     const a = value;
     const b = valueRef.current;
 
     // null <-> date transitions must be detected too
     const isSameDay =
       a === b ||
-      (a !== null &&
-        b !== null &&
+      (a != null &&
+        b != null &&
         a.getFullYear() === b.getFullYear() &&
         a.getMonth() === b.getMonth() &&
         a.getDate() === b.getDate());
 
     if (!isSameDay) {
       valueRef.current = value;
-      setCurrentValue(value);
+      setCurrentValue(value ?? null);
     }
-  }, [value]);
+  }, [isControlled, value]);
 
-  const isGreatherThenMinDate = React.useCallback(
+  const isGreaterThanMinDate = React.useCallback(
     (date: Date): boolean => {
       const a = new Date(minDate.getFullYear(), minDate.getMonth(), minDate.getDate(), 0, 0, 0, 0);
       const b = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
@@ -279,7 +299,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     [minDate],
   );
 
-  const isLessThenMaxDate = React.useCallback(
+  const isLessThanMaxDate = React.useCallback(
     (date: Date): boolean => {
       const a = new Date(maxDate.getFullYear(), maxDate.getMonth(), maxDate.getDate(), 0, 0, 0, 0);
       const b = new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, 0, 0, 0);
@@ -291,7 +311,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
 
   const handleClick: MouseEventHandler<HTMLInputElement> = React.useCallback(() => {
     if (readOnly) {
-      setOpenSate(open => !open);
+      setOpen(open => !open);
     }
   }, [readOnly]);
 
@@ -307,7 +327,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
   }, [isOpen]);
 
   const close = React.useCallback(() => {
-    setOpenSate(false);
+    setOpen(false);
     // Back to the field, so the keyboard user continues from the same place
     (readOnly ? inputRef.current : (buttonRef.current ?? inputRef.current))?.focus({
       preventScroll: true,
@@ -332,7 +352,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
         iconOnly
         variant="plain"
         type="button"
-        onClick={() => setOpenSate(open => !open)}
+        onClick={() => setOpen(open => !open)}
         title={calendarLabel}
         aria-label={calendarLabel}
         aria-haspopup="dialog"
@@ -344,12 +364,12 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     [calendarLabel, disabled, isOpen],
   );
 
-  const handleChange: MaskedFieldProps['onChange'] = React.useCallback(
+  const handleChange: NonNullable<MaskedFieldProps['onChange']> = React.useCallback(
     ({ isValid, text }) => {
       // The field was cleared: the date is reset
       if (text.trim() === '') {
         if (currentValue !== null) {
-          onChange(null);
+          commitValue(null);
         }
 
         return;
@@ -361,19 +381,19 @@ const DatePicker: React.FC<DatePickerProps> = props => {
         // Trying to parse the input date value
         if (parsedDate instanceof Date && !isNaN(parsedDate.getTime())) {
           // if the date satisfies the restrictions
-          if (isGreatherThenMinDate(parsedDate) && isLessThenMaxDate(parsedDate)) {
-            onChange(parsedDate);
+          if (isGreaterThanMinDate(parsedDate) && isLessThanMaxDate(parsedDate)) {
+            commitValue(parsedDate);
 
             // if the date violates the restrictions
           } else {
-            // set as minDate if parsed date less then minDate value constraint
-            if (!isGreatherThenMinDate(parsedDate)) {
-              onChange(minDate);
+            // Clamp to minDate when the parsed date is earlier
+            if (!isGreaterThanMinDate(parsedDate)) {
+              commitValue(minDate);
             }
 
-            // set as maxDate if parsed date greather then maxDate value constraint
-            if (!isLessThenMaxDate(parsedDate)) {
-              onChange(maxDate);
+            // Clamp to maxDate when the parsed date is later
+            if (!isLessThanMaxDate(parsedDate)) {
+              commitValue(maxDate);
             }
           }
         }
@@ -381,11 +401,11 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     },
     [
       currentValue,
-      isGreatherThenMinDate,
-      isLessThenMaxDate,
+      isGreaterThanMinDate,
+      isLessThanMaxDate,
       maxDate,
       minDate,
-      onChange,
+      commitValue,
       parseInputByTemplate,
       template,
     ],
@@ -394,11 +414,11 @@ const DatePicker: React.FC<DatePickerProps> = props => {
   const calendarChange: CalendarProps['onChange'] = React.useCallback(
     date => {
       // null comes from the «Reset» button of the calendar
-      onChange(date ?? null);
-      setOpenSate(false);
+      commitValue(date ?? null);
+      setOpen(false);
       inputRef.current?.focus();
     },
-    [onChange],
+    [commitValue],
   );
 
   return (
@@ -419,7 +439,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
 
       {/* The field opens/closes the calendar itself, so the clicks on it are not the outside clicks */}
       <ClickOutside
-        onOutsideClick={() => setOpenSate(false)}
+        onOutsideClick={() => setOpen(false)}
         mouseEvent="onMouseDown"
         ignoreElements={[textFieldRef]}
       >
@@ -439,7 +459,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
             badges={badges}
             displayLeadingZero={displayLeadingZero}
             resetButtonLabel={resetButtonLabel}
-            todayButtonLabel={todayButtonLabel}
+            todayButtonLabel={todayButtonLabelProp}
             markToday={markToday}
             weekDayLabelFormat={weekDayLabelFormat}
             heading={heading}

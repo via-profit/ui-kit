@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { css, keyframes } from '@emotion/react';
 
 export type SkeletonVariant = 'text' | 'rect' | 'circle' | 'pill';

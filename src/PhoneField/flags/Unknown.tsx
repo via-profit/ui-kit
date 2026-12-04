@@ -1,5 +1,5 @@
 import * as React from 'react';
-import { useTheme } from '@emotion/react';
+import { useTheme } from '../../ThemeProvider/useTheme';
 
 import isLabelled from './isLabelled';
 

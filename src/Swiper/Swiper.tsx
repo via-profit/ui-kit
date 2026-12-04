@@ -173,6 +173,8 @@ export const Swiper = React.forwardRef((props: SwiperProps, ref: React.Forwarded
 
     const headClones = childrenSlides.slice(-count).map((slide, i) =>
       React.cloneElement(slide as any, {
+        // The clones are positional copies: their index is their only identity
+        // eslint-disable-next-line react/no-array-index-key
         key: `clone-head-${i}`,
         'data-clone': 'head',
       }),
@@ -180,6 +182,8 @@ export const Swiper = React.forwardRef((props: SwiperProps, ref: React.Forwarded
 
     const tailClones = childrenSlides.slice(0, count).map((slide, i) =>
       React.cloneElement(slide as any, {
+        // The clones are positional copies: their index is their only identity
+        // eslint-disable-next-line react/no-array-index-key
         key: `clone-tail-${i}`,
         'data-clone': 'tail',
       }),
@@ -813,7 +817,7 @@ export const Swiper = React.forwardRef((props: SwiperProps, ref: React.Forwarded
   // #region Transition End
   React.useEffect(() => {
     const track = trackRef.current;
-    if (!track) return;
+    if (!track) return undefined;
 
     // The fade changes the opacity of the slides, the event bubbles up to the track
     const property = isFade ? 'opacity' : 'transform';

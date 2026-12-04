@@ -1,6 +1,7 @@
 import React from 'react';
 
 import Color from '../Color';
+import type { Size } from '../ThemeProvider/size';
 
 export type TabsOrientation = 'horizontal' | 'vertical';
 
@@ -10,9 +11,10 @@ export type TabsOrientation = 'horizontal' | 'vertical';
 export type TabsVariant = 'underline' | 'segmented';
 
 /**
- * The height of the tab at the text of 14px: `s` — 32px, `m` — 40px, `l` — 48px
+ * The size of the tabs: the height of the tab at the text of 14px —
+ * `small` 32px, `medium` 40px, `large` 48px
  */
-export type TabsSize = 's' | 'm' | 'l';
+export type TabsSize = Size;
 
 /**
  * The size of the text and the paddings of the tab, in the `em` of the tabs
@@ -21,9 +23,9 @@ export const TAB_SIZES: Record<
   TabsSize,
   { readonly fontSize: string; readonly y: string; readonly x: string }
 > = {
-  s: { fontSize: '0.857em', y: '0.5em', x: '0.7em' },
-  m: { fontSize: '0.929em', y: '0.75em', x: '0.9em' },
-  l: { fontSize: '1em', y: '1em', x: '1.05em' },
+  small: { fontSize: '0.857em', y: '0.5em', x: '0.7em' },
+  medium: { fontSize: '0.929em', y: '0.75em', x: '0.9em' },
+  large: { fontSize: '1em', y: '1em', x: '1.05em' },
 };
 
 export interface TabsContextValue {

@@ -1,6 +1,7 @@
 import React from 'react';
-import styled from '@emotion/styled';
-import { css, useTheme } from '@emotion/react';
+import styled from '../ThemeProvider/styled';
+import { css } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Color from '../Color';
 import { StepIndexContext, StepperContext, StepperOrientation } from './context';

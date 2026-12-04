@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 export type SwitchWrapperProps = React.HTMLAttributes<HTMLSpanElement>;
 const StyledWrapper = styled.span`

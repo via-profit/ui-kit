@@ -1,15 +1,17 @@
 import * as React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
+import type { Size } from '../ThemeProvider/size';
 import SpinnerCircle, { DEFAULT_SIZE, toCssSize } from './SpinnerCircle';
 
 export interface LoadingOverlayProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
-   * Spinner diameter: a number is in pixels, a string is any CSS length (`'1em'`, `'3rem'`)\
+   * Spinner diameter: `small` (1.2em), `medium` (2.4em), `large` (4em),
+   * a number in pixels or any CSS length (`'1em'`, `'3rem'`)\
    * \
-   * **Default**: `'2.4em'`
+   * **Default**: `medium`
    */
-  readonly size?: number | string;
+  readonly size?: Size | number | string;
 }
 
 const Container = styled.div`

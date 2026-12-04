@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 interface ImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
   readonly src: string;

@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
 import { themePadding } from '../ThemeProvider/tokens';
 
@@ -24,11 +24,6 @@ export type MenuItemProps = React.HTMLAttributes<HTMLDivElement> & {
    */
   readonly startIcon?: React.ReactNode;
 };
-
-/**
- * @deprecated Use `MenuItemProps` instead
- */
-export type MenuItemCommonProps = MenuItemProps;
 
 const StyledMenuItem = styled.div<{ selected?: boolean; hovered?: boolean }>`
   cursor: pointer;

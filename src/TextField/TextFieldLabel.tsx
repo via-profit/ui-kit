@@ -1,5 +1,5 @@
 import * as React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 export interface TextFieldLabelProps extends React.LabelHTMLAttributes<HTMLLabelElement> {
   readonly error?: boolean;

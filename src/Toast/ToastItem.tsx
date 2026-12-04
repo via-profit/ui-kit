@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import { ToastCardProps, TOAST_ANIMATION_MS } from './ToastCard';
 import { ToastIconProps } from './ToastIcon';

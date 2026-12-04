@@ -30,7 +30,7 @@ export interface TextFieldProps extends React.InputHTMLAttributes<HTMLInputEleme
 
   /**
    * Text or ReactNode to show in error element\
-   * Will be displaed only if `error` property is tru
+   * Will be displayed only if the `error` property is true
    */
   readonly errorText?: React.ReactNode;
 
@@ -114,7 +114,7 @@ export interface TextFieldOverrides {
   >;
 }
 
-const defailtOverrides = {
+const defaultOverrides = {
   Label,
   Input,
   Asterisk,
@@ -149,6 +149,12 @@ const TextField = React.forwardRef(
     // useId is stable between server and client renders
     const generatedID = React.useId();
     const inputID = typeof id === 'string' ? id : generatedID;
+    const errorTextID = `${inputID}-error`;
+    // The native error is described by the text under the field: only while the error is shown
+    const describedBy =
+      [nativeInputProps['aria-describedby'], error && errorText ? errorTextID : null]
+        .filter(Boolean)
+        .join(' ') || undefined;
 
     const inputChange: React.ChangeEventHandler<HTMLInputElement> = React.useCallback(
       event => {
@@ -190,7 +196,7 @@ const TextField = React.forwardRef(
 
     const overridesMap = React.useMemo(
       () => ({
-        ...defailtOverrides,
+        ...defaultOverrides,
         ...overrides,
       }),
       [overrides],
@@ -252,13 +258,17 @@ const TextField = React.forwardRef(
             hasEndIcon={hasEndIcon}
             ref={inputRef}
             id={inputID}
+            aria-invalid={error ? true : nativeInputProps['aria-invalid']}
+            aria-describedby={describedBy}
             onChange={inputChange}
             onFocus={inputFocus}
             onBlur={inputBlur}
           />
           {hasEndIcon && renderIcon('end', endIcon)}
         </overridesMap.InputWrapper>
-        <overridesMap.ErrorText error={error}>{errorText}</overridesMap.ErrorText>
+        <overridesMap.ErrorText id={errorTextID} error={error}>
+          {errorText}
+        </overridesMap.ErrorText>
       </overridesMap.Container>
     );
   },

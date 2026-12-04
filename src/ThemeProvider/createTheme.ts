@@ -57,9 +57,7 @@ export const createTheme: CreateTheme = overrides => {
     },
   };
 
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  /* @ts-ignore */
-  const defaultColors: Required<UIThemeOverrides['color']> = {
+  const defaultColors: Required<NonNullable<UIThemeOverrides['color']>> = {
     backgroundPrimary: '#fafafa',
     backgroundSecondary: '#0e1200',
     textPrimary: '#0b1643',
@@ -78,10 +76,55 @@ export const createTheme: CreateTheme = overrides => {
   };
 
   Object.entries({ ...defaultColors, ...color }).forEach(([colorName, colorValue]) => {
-    theme.color[colorName] = Color.fromString(colorValue);
+    try {
+      theme.color[colorName] = Color.fromString(colorValue);
+    } catch (error) {
+      // A broken custom color must not break the whole theme: keep the default one and warn
+      const fallback = defaultColors[colorName as keyof typeof defaultColors];
+
+      console.warn(
+        `[ui-kit] invalid color «${colorName}»: ${colorValue}. ` +
+          (fallback ? 'The default color is used' : 'The token is skipped'),
+      );
+
+      if (fallback) {
+        theme.color[colorName] = Color.fromString(fallback);
+      }
+    }
   });
 
   return theme as ReturnType<CreateTheme>;
+};
+
+/**
+ * The colors of the dark theme: a dark background and surfaces, light text and a brighter accent.
+ * They are a starting point, not a full design system: override what the product needs
+ */
+const DARK_COLORS = {
+  backgroundPrimary: '#15181e',
+  backgroundSecondary: '#2d3440',
+  surface: '#262c36',
+  textPrimary: '#d8dce3',
+  textSecondary: '#8b93a1',
+  accentPrimary: '#22c7d6',
+  accentPrimaryContrast: '#062a30',
+};
+
+/**
+ * The dark theme with the same tokens as `createTheme`.
+ * The colors above are merged with the overrides, so a product can change only the accents
+ */
+export const createDarkTheme: CreateTheme = overrides => {
+  const { color, ...rest } = overrides ?? {};
+
+  return createTheme({
+    ...rest,
+    isDark: true,
+    color: {
+      ...DARK_COLORS,
+      ...color,
+    },
+  });
 };
 
 export default createTheme;

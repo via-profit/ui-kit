@@ -1,6 +1,6 @@
 import React from 'react';
-import styled from '@emotion/styled';
-import { useTheme } from '@emotion/react';
+import styled from '../ThemeProvider/styled';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Spinner from '../LoadingIndicator/Spinner';
 import type { ToastType } from './store';

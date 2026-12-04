@@ -55,7 +55,7 @@ export const useDatePickerFormat = (): UseDatePickerFormatPayload => {
     (template: string) => {
       if (!isValidTemplate(template)) {
         throw new Error(
-          `The template «${template}» is not valid. Check the posibility chars: [${templateValidChars.join(
+          `The template «${template}» is not valid. Check the possible chars: [${templateValidChars.join(
             ', ',
           )}]`,
         );
@@ -121,7 +121,8 @@ export const useDatePickerFormat = (): UseDatePickerFormatPayload => {
       });
 
       let year = parseInt(data.years.join(''), 10);
-      const month = parseInt(data.months.join(''), 10) - 1; // Fucking month indexes
+      // `Date` counts the months from zero
+      const month = parseInt(data.months.join(''), 10) - 1;
       const day = parseInt(data.days.join(''), 10);
 
       if (isNaN(year) || isNaN(month) || isNaN(day)) {
@@ -180,11 +181,11 @@ export const useDatePickerFormat = (): UseDatePickerFormatPayload => {
             return month;
           })
 
-          // yyyy or Y - full year
+          // yyyy or YYYY or Y - full year
           // yy or y - last two digits
-          .replace(/(y{4}|y{1,2}|Y{1,2})/, entries => {
+          .replace(/(y{4}|Y{4}|y{1,2}|Y{1,2})/, entries => {
             const str = `${date.getFullYear()}`;
-            if (['YY', 'Y'].includes(entries)) {
+            if (['YY', 'Y', 'YYYY'].includes(entries)) {
               return str;
             }
 

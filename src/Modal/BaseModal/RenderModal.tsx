@@ -8,12 +8,8 @@ import InnerContainer, { ModalInnerContainerProps } from './ModalInnerContainer'
 interface RenderModalProps {
   readonly children: React.ReactNode | readonly React.ReactNode[];
   readonly overrides: {
-    readonly Overlay?: React.ComponentType<
-      ModalOverlayProps & React.RefAttributes<HTMLDivElement>
-    >;
-    readonly Inner?: React.ComponentType<
-      ModalInnerProps & React.RefAttributes<HTMLDivElement>
-    >;
+    readonly Overlay?: React.ComponentType<ModalOverlayProps & React.RefAttributes<HTMLDivElement>>;
+    readonly Inner?: React.ComponentType<ModalInnerProps & React.RefAttributes<HTMLDivElement>>;
     readonly InnerContainer?: React.ComponentType<
       ModalInnerContainerProps & React.RefAttributes<HTMLDivElement>
     >;

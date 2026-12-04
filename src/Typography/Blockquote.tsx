@@ -1,4 +1,4 @@
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 const Blockquote = styled.blockquote`
   font-size: 1em;

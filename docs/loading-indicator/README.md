@@ -23,7 +23,7 @@ import Spinner, { LoadingOverlay } from '@via-profit/ui-kit/LoadingIndicator';
 
 ## Spinner
 
-Свойство `size` задаёт диаметр спиннера: число — в пикселях, строка — в любых единицах CSS (`'1em'`, `'3rem'`). По умолчанию `'2.4em'`, то есть размер зависит от размера шрифта родителя. Толщина кольца меняется вместе с размером.
+Свойство `size` задаёт диаметр спиннера: `small` — 1.2em, `medium` — 2.4em, `large` — 4em. Можно передать число в пикселях или любую строку CSS (`'1em'`, `'3rem'`). По умолчанию `medium`, то есть размер зависит от размера шрифта родителя. Толщина кольца меняется вместе с размером.
 
 По умолчанию спиннер растягивается на всю свободную высоту и ширину родителя-флексбокса и встаёт в центр — например, чтобы занять место пустого списка. Если спиннер стоит в строке рядом с другими элементами, передайте `fill={false}`: тогда он займёт ровно свой размер.
 
@@ -130,7 +130,7 @@ export default Example;
 
 **Экспорт по умолчанию изменился:** теперь это `Spinner`. Если в коде есть `import LoadingIndicator from '@via-profit/ui-kit/LoadingIndicator'` (или из `…/LoadingIndicator/Spinner`), он без ошибок компиляции начнёт показывать строчный спиннер вместо слоя — замените такие импорты на `LoadingOverlay`.
 
-Именованные `LoadingIndicator` и `StaticLoadingIndicator` (а также типы `LoadingIndicatorProps` и `StaticLoadingIndicatorProps`) пока работают как раньше, но помечены устаревшими и будут удалены в одной из следующих версий.
+Именованные `LoadingIndicator` и `StaticLoadingIndicator` (а также типы `LoadingIndicatorProps` и `StaticLoadingIndicatorProps`) удалены в 0.15.0 — используйте `Spinner`, `LoadingOverlay` и их типы.
 
 ## Свойства
 
@@ -139,9 +139,9 @@ export default Example;
 Цвета берутся из темы: `theme.color.accentPrimary` для вращающейся части и `theme.color.surface` для кольца.
 
 ### `size`
-Диаметр спиннера. Число — в пикселях, строка — в любых единицах CSS. Есть у обоих компонентов.
-- Тип: `number | string`
-- По умолчанию: `'2.4em'`
+Диаметр спиннера: `small` (1.2em), `medium` (2.4em), `large` (4em), число в пикселях или любая строка CSS. Есть у обоих компонентов.
+- Тип: `Size | number | string`
+- По умолчанию: `'medium'`
 - Обязательное: нет
 
 ### `fill`

@@ -1,8 +1,9 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import { TabsContext, TabsContextValue, TabsOrientation, TabsSize, TabsVariant } from './context';
 import useTabsColor from './useTabsColor';
+import type { ColorProp } from '../Color';
 
 export type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> & {
   /**
@@ -63,8 +64,9 @@ export type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 
   readonly variant?: TabsVariant;
 
   /**
-   * The height of the tab at the text of 14px: `s` — 32px, `m` — 40px, `l` — 48px
-   * Default: `m`
+   * The size of the tabs: the height of the tab at the text of 14px —
+   * `small` 32px, `medium` 40px, `large` 48px
+   * Default: `medium`
    */
   readonly size?: TabsSize;
 
@@ -72,7 +74,7 @@ export type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 
    * The color of the selected tab: the primary, default, secondary name of the colors or your specified color value
    * Default: `default`
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
 };
 
 const StyledTabs = styled.div<{ $orientation: TabsOrientation }>`
@@ -101,7 +103,7 @@ const Tabs: React.ForwardRefRenderFunction<HTMLDivElement, TabsProps> = (props, 
     allowScrollButtonsMobile = false,
     visibleScrollbar = false,
     variant = 'underline',
-    size = 'm',
+    size = 'medium',
     color,
     children,
     ...nativeProps

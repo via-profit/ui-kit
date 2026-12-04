@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 export interface CalendarFooterProps extends React.HTMLAttributes<HTMLDivElement> {
   readonly children: React.ReactNode | readonly React.ReactNode[];

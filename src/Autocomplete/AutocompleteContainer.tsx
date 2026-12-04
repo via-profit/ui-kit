@@ -25,14 +25,22 @@ import Menu, {
 
 export type AutocompleteTextFieldProps = Omit<
   TextFieldProps,
-  'value' | 'onChange' | 'children' | 'overrides'
+  'value' | 'onChange' | 'children' | 'overrides' | 'defaultValue'
 >;
 
 export interface AutocompleteProps<T, Multiple extends boolean | undefined = undefined>
   extends AutocompleteTextFieldProps {
   readonly items: readonly T[];
 
-  readonly value: Value<T, Multiple>;
+  /**
+   * The selected value (controlled mode). Pass it together with `onChange`
+   */
+  readonly value?: Value<T, Multiple>;
+
+  /**
+   * The initial value of the uncontrolled autocomplete
+   */
+  readonly defaultValue?: Value<T, Multiple>;
 
   /**
    * Array of items. If will be array of objects or array of strings
@@ -262,6 +270,7 @@ const Autocomplete = React.forwardRef(
     const {
       items,
       value,
+      defaultValue: _defaultValue,
       multiple,
       isOpen = false,
       isLoading = false,
@@ -308,11 +317,34 @@ const Autocomplete = React.forwardRef(
       [overrides],
     );
     const isInputControlled = typeof controlledInputValue === 'string';
+    const isValueControlled = typeof value !== 'undefined';
+
+    /**
+     * The uncontrolled autocomplete updates its own value: the controlled one waits for the `value` prop.
+     * The search text follows the value when the items are selected one by one
+     */
+    const updateValue = React.useCallback(
+      (nextValue: Value<T, Multiple>) => {
+        if (!isValueControlled) {
+          dispatch(
+            actionSetPartial(
+              multiple || isInputControlled
+                ? { currentValue: nextValue }
+                : {
+                    currentValue: nextValue,
+                    inputValue: nextValue === null ? '' : selectedItemToString(nextValue as T),
+                  },
+            ),
+          );
+        }
+
+        onChange?.(nextValue);
+      },
+      [dispatch, isInputControlled, isValueControlled, multiple, onChange, selectedItemToString],
+    );
 
     const clear = React.useCallback(() => {
-      if (onChange) {
-        onChange((multiple ? [] : null) as Value<T, Multiple>);
-      }
+      updateValue((multiple ? [] : null) as Value<T, Multiple>);
       onInputValueChange?.('');
       dispatch(
         actionSetPartial({
@@ -324,7 +356,7 @@ const Autocomplete = React.forwardRef(
       setTimeout(() => {
         fieldInputRef.current?.focus();
       }, 15);
-    }, [dispatch, onChange, onInputValueChange, items, multiple]);
+    }, [dispatch, updateValue, onInputValueChange, items, multiple]);
     /**
      * API
      */
@@ -440,9 +472,9 @@ const Autocomplete = React.forwardRef(
           case 'Backspace':
             // An empty field with tags: Backspace removes the last tag
             if (multiple && event.currentTarget.value === '' && Array.isArray(currentValue)) {
-              if (currentValue.length > 0 && typeof onChange === 'function') {
+              if (currentValue.length > 0) {
                 event.preventDefault();
-                onChange(currentValue.slice(0, -1) as Value<T, Multiple>);
+                updateValue(currentValue.slice(0, -1) as Value<T, Multiple>);
               }
             }
             break;
@@ -480,7 +512,7 @@ const Autocomplete = React.forwardRef(
         restoreInputValue,
         multiple,
         currentValue,
-        onChange,
+        updateValue,
       ],
     );
 
@@ -492,7 +524,7 @@ const Autocomplete = React.forwardRef(
      * Only affected value change action
      */
     React.useEffect(() => {
-      if (value === currentValue) {
+      if (!isValueControlled || value === currentValue) {
         return;
       }
 
@@ -510,6 +542,7 @@ const Autocomplete = React.forwardRef(
       );
     }, [
       value,
+      isValueControlled,
       multiple,
       currentValue,
       inputValue,
@@ -616,11 +649,9 @@ const Autocomplete = React.forwardRef(
               : { filteredItems: applyFilterForItems(selectedItemToString(item as T), items) },
           ),
         );
-        if (typeof onChange === 'function') {
-          onChange(item);
-        }
+        updateValue(item);
       },
-      [applyFilterForItems, dispatch, items, multiple, onChange, selectedItemToString],
+      [applyFilterForItems, dispatch, items, multiple, updateValue, selectedItemToString],
     );
 
     const endIconMemo = React.useMemo(() => {
@@ -763,13 +794,11 @@ const Autocomplete = React.forwardRef(
           key: `${index}:${tagLabel}`,
           label: tagLabel,
           onDelete: () => {
-            if (typeof onChange === 'function') {
-              onChange(selected.filter((_, i) => i !== index) as Value<T, Multiple>);
-            }
+            updateValue(selected.filter((_, i) => i !== index) as Value<T, Multiple>);
           },
         };
       });
-    }, [multiple, currentValue, selectedItemToString, onChange]);
+    }, [multiple, currentValue, selectedItemToString, updateValue]);
 
     const inputRefRef = React.useRef(inputRef);
     React.useEffect(() => {

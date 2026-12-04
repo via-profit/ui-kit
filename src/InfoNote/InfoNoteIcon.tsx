@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import type { InfoNoteVariant } from './index';
 import { variantColor } from './InfoNoteContainer';

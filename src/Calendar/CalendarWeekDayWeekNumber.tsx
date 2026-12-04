@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import CalendarEmptyCell from './CalendarEmptyCell';
 import { Week } from './use-calendar';
 

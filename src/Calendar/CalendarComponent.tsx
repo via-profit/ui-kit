@@ -23,7 +23,7 @@ import IconPrev, { CalendarIconPrevProps } from './CalendarIconPrev';
 import IconNext, { CalendarIconNextProps } from './CalendarIconNext';
 import WeekDaysBar, { CalendarWeekDaysBarProps, WeekNameLabelFormat } from './CalendarWeekDaysBar';
 import { CalendarValue, useCalendar, Week, WeekDayName } from './use-calendar';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { keyframes } from '@emotion/react';
 
 export * from './use-calendar';
@@ -147,7 +147,7 @@ export type CalendarProps<IsRangeValue extends boolean | undefined = undefined> 
   readonly view?: CalendarView;
 
   /**
-   * Posibility calendar views list
+   * Possible calendar views list
    */
   readonly views?: readonly CalendarView[];
 

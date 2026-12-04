@@ -77,7 +77,8 @@ const build = async () => {
   fs.removeSync(buildPath);
 
   process.stdout.write('\nBuild CommonJS...');
-  await buildPackage('tsconfig.json');
+  // tsconfig.build.json keeps the test files out of the published package
+  await buildPackage('tsconfig.build.json');
   process.stdout.write('\r\x1b[K');
   process.stdout.write('Build CommonJS...Done');
 

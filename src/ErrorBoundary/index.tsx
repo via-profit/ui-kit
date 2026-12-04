@@ -26,6 +26,11 @@ export type ErrorBoundaryProps = {
    * Default: `Please let the developers know`
    */
   readonly description?: React.ReactNode;
+
+  /**
+   * Called after the children throw: connect the Sentry or another error reporter here
+   */
+  readonly onError?: (error: Error, info: React.ErrorInfo) => void;
 };
 
 class ErrorBoundary extends React.Component<ErrorBoundaryProps, State> {
@@ -39,6 +44,14 @@ class ErrorBoundary extends React.Component<ErrorBoundaryProps, State> {
 
   static getDerivedStateFromError(error: Error): State {
     return { error };
+  }
+
+  componentDidCatch(error: Error, info: React.ErrorInfo) {
+    const { onError } = this.props;
+
+    if (typeof onError === 'function') {
+      onError(error, info);
+    }
   }
 
   render() {

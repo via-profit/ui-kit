@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import CalendarWeekDayLabel from './CalendarWeekDayLabel';
 import type { Week } from './use-calendar';

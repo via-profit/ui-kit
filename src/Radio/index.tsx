@@ -4,6 +4,7 @@ import Container, { RadioContainerProps, RadioLabelPosition } from './RadioConta
 import Box, { RadioBoxProps } from './RadioBox';
 import TextWrapper, { RadioTextWrapperProps } from './RadioTextWrapper';
 import RadioGroupContext from '../RadioGroup/RadioGroupContext';
+import type { ColorProp } from '../Color';
 
 export type { RadioLabelPosition };
 
@@ -18,7 +19,7 @@ export type RadioProps = Omit<RadioBoxProps, 'color' | 'error'> & {
    * You can pass the primary, default, secondary name of the colors or your specified color value\
    * **Default:** `default`, inside `<RadioGroup>` — the color of the group
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
 
   /**
    * Position of the label relative to the radio button\

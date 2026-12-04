@@ -17,13 +17,24 @@ import SelectboxMenu from './SelectboxMenu';
 
 export { SelectboxItem };
 export interface SelectboxProps<T, Multiple extends boolean | undefined = undefined>
-  extends Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'value' | 'onChange' | 'children'> {
+  extends Omit<
+    React.ButtonHTMLAttributes<HTMLButtonElement>,
+    'value' | 'onChange' | 'children' | 'defaultValue'
+  > {
   /**
    * Array of values
    */
   readonly items: readonly T[];
 
-  readonly value: Value<T, Multiple>;
+  /**
+   * The selected value (controlled mode). Pass it together with `onChange`
+   */
+  readonly value?: Value<T, Multiple>;
+
+  /**
+   * The initial selected value of the uncontrolled selectbox
+   */
+  readonly defaultValue?: Value<T, Multiple>;
 
   /**
    * Array of items. If will be array of objects or array of strings
@@ -74,7 +85,7 @@ export interface SelectboxProps<T, Multiple extends boolean | undefined = undefi
 
   /**
    * Text or ReactNode to show in error element\
-   * Will be displaed only if `error` property is tru
+   * Will be displayed only if the `error` property is true
    */
   readonly errorText?: React.ReactNode;
 
@@ -162,7 +173,7 @@ export interface SelectboxProps<T, Multiple extends boolean | undefined = undefi
   ) => void;
 
   /**
-   * Еhe label that will be shown if there are no selected items
+   * The label that will be shown if there are no selected items
    */
   readonly notSetLabel?: string;
 
@@ -259,6 +270,7 @@ const Selectbox = React.forwardRef(
     const {
       items,
       value,
+      defaultValue,
       multiple,
       isOpen = false,
       isLoading = false,
@@ -283,6 +295,36 @@ const Selectbox = React.forwardRef(
       ...nativeButtonProps
     } = props;
 
+    const isControlled = typeof value !== 'undefined';
+    const [internalValue, setInternalValue] = React.useState<Value<T, Multiple>>(
+      () => defaultValue ?? ((multiple ? [] : null) as Value<T, Multiple>),
+    );
+    const currentValue = isControlled ? (value as Value<T, Multiple>) : internalValue;
+
+    React.useEffect(() => {
+      if (
+        isControlled &&
+        typeof onChange !== 'function' &&
+        typeof process !== 'undefined' &&
+        process.env?.NODE_ENV !== 'production'
+      ) {
+        console.warn(
+          '[Selectbox] `value` is controlled, but `onChange` is not provided: the selection will not change the value',
+        );
+      }
+    }, [isControlled, onChange]);
+
+    const handleChange = React.useCallback(
+      (nextValue: Value<T, Multiple>) => {
+        if (!isControlled) {
+          setInternalValue(nextValue);
+        }
+
+        onChange?.(nextValue);
+      },
+      [isControlled, onChange],
+    );
+
     const menuRef = React.useRef<MenuRef | null>(null);
     const [anchorElement, setAnchorElement] = React.useState<HTMLElement | null>(null);
 
@@ -297,18 +339,27 @@ const Selectbox = React.forwardRef(
     // useId is stable between server and client renders
     const generatedID = React.useId();
     const inputID = typeof id === 'string' ? id : generatedID;
+    const errorTextID = `${inputID}-error`;
+    // The button is the native control of the selectbox: describe it by the error text while shown
+    const describedBy =
+      [nativeButtonProps['aria-describedby'], error && errorText ? errorTextID : null]
+        .filter(Boolean)
+        .join(' ') || undefined;
 
     const renderButtonContent = React.useCallback((): React.ReactNode => {
-      if ((!multiple && value == null) || (multiple && (value as readonly T[]).length === 0)) {
+      if (
+        (!multiple && currentValue == null) ||
+        (multiple && (currentValue as readonly T[]).length === 0)
+      ) {
         return notSetLabel;
       }
 
-      const selected = value as Multiple extends undefined ? T : readonly T[];
+      const selected = currentValue as Multiple extends undefined ? T : readonly T[];
 
       return typeof renderValue === 'function'
         ? renderValue(selected)
         : selectedItemToString(selected);
-    }, [multiple, selectedItemToString, renderValue, value, notSetLabel]);
+    }, [multiple, selectedItemToString, renderValue, currentValue, notSetLabel]);
 
     const handleButtonClick = React.useCallback(
       (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -423,6 +474,8 @@ const Selectbox = React.forwardRef(
           <overridesMap.Button
             {...buttonProps}
             id={inputID}
+            aria-invalid={error ? true : nativeButtonProps['aria-invalid']}
+            aria-describedby={describedBy}
             onClick={handleButtonClick}
             onKeyDown={handleButtonKeyDown}
             ref={setRefs}
@@ -430,12 +483,14 @@ const Selectbox = React.forwardRef(
             {renderButtonContent()}
           </overridesMap.Button>
         </overridesMap.ButtonWrapper>
-        <overridesMap.ErrorText error={error}>{errorText}</overridesMap.ErrorText>
+        <overridesMap.ErrorText id={errorTextID} error={error}>
+          {errorText}
+        </overridesMap.ErrorText>
 
         <SelectboxMenu
           multiple={multiple}
           items={items}
-          value={value}
+          value={currentValue}
           isOpen={isOpen}
           anchorPos={anchorPos}
           positionStrategy={positionStrategy}
@@ -443,7 +498,7 @@ const Selectbox = React.forwardRef(
           alternativePlacements={['bottom-fill', 'top-fill']}
           anchorElement={anchorElement}
           getOptionSelected={getOptionSelected}
-          onChange={onChange}
+          onChange={handleChange}
           onRequestClose={onRequestClose}
           ref={menuRef}
         >

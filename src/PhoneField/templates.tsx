@@ -25,11 +25,11 @@ export const templates: PhoneTemplate[] = [
     /^\+{0,1}7(?![67])/,
   ], // +79...
 
-  // Other fucking countries
+  // Other countries
   ['BY', <BY key="by" />, '375', '+375 (xx) xxx-xx-xx', '+375 (98) 765-43-21', /^\+{0,1}375/],
   ['CN', <CN key="cn" />, '86', '+86 (xxx) xxxx-xxxx', '+86 (138) 0013-8000', /^\+{0,1}86/],
-  ['KZ', <KZ key="kz-1" />, '997', '+997 (xx) xxx-xx-xx', '+997 (98) 765-43-21', /^\+{0,1}997/],
-  ['KZ', <KZ key="kz-2" />, '7', '+7 (xxx) xxx-xx-xx', '+7 (600) 765-43-21', /^\+{0,1}7[67]/], // +76, +77
+  // Kazakhstan shares the +7 code with Russia: the 76 and 77 ranges
+  ['KZ', <KZ key="kz" />, '7', '+7 (xxx) xxx-xx-xx', '+7 (600) 765-43-21', /^\+{0,1}7[67]/],
   ['UA', <UA key="ua" />, '380', '+380 (xx) xxx-xxxx', '+380 (98) 765-4321', /^\+{0,1}380/],
   // Mobile numbers (070, 080, 090) have 10 digits, landlines have 9
   ['JP', <JP key="jp-1" />, '81', '+81 (xx) xxxx-xxxx', '+81 (90) 1234-5678', /^\+{0,1}81[789]0/],

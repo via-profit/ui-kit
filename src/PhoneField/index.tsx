@@ -6,16 +6,23 @@ import { dropExtraPluses, templateToMask, usePhoneUtils } from './usePhoneUtils'
 import CountryFlagComponent from './CountryFlagComponent';
 import type { CountryFlag, PhoneTemplate } from './templates';
 
-export interface PhoneFieldProps extends Omit<TextFieldProps, 'value' | 'onChange'> {
+export interface PhoneFieldProps
+  extends Omit<TextFieldProps, 'value' | 'onChange' | 'defaultValue'> {
   /**
-   * Phone string format 79876543210 or +7 (987) 654-32-10
+   * Phone string format 79876543210 or +7 (987) 654-32-10 (controlled mode).
+   * Pass it together with `onChange`
    */
-  readonly value: string;
+  readonly value?: string;
+
+  /**
+   * The initial phone of the uncontrolled field
+   */
+  readonly defaultValue?: string;
 
   /**
    * On input change event
    */
-  readonly onChange: (event: React.ChangeEvent<HTMLInputElement>, payload: PhonePayload) => void;
+  readonly onChange?: (event: React.ChangeEvent<HTMLInputElement>, payload: PhonePayload) => void;
 
   /**
    * Supported RegExp templates
@@ -23,7 +30,7 @@ export interface PhoneFieldProps extends Omit<TextFieldProps, 'value' | 'onChang
   readonly templates: readonly PhoneTemplate[];
 
   /**
-   * If truethen CountryFalg component will be hidden
+   * If `true`, the `CountryFlag` component is hidden
    */
   readonly withoutCountryFlag?: boolean;
 }
@@ -71,20 +78,36 @@ const PhoneField: React.ForwardRefRenderFunction<HTMLDivElement, PhoneFieldProps
   props,
   ref,
 ) => {
-  const { value, templates, inputRef, withoutCountryFlag, onChange, ...textFieldProps } = props;
+  const {
+    value,
+    defaultValue,
+    templates,
+    inputRef,
+    withoutCountryFlag,
+    onChange,
+    ...textFieldProps
+  } = props;
+  const isControlled = typeof value !== 'undefined';
   const { parseInput, parseAndFormat, getTemplateInfo } = usePhoneUtils({ templates });
   const textInputRef = React.useRef<HTMLInputElement | null>(null);
 
   // The current text of the field: the flag and the placeholder follow it
-  const [currentValue, setCurrentValue] = React.useState(() => parseAndFormat(String(value)).text);
+  const [currentValue, setCurrentValue] = React.useState(
+    () => parseAndFormat(String(isControlled ? value : (defaultValue ?? ''))).text,
+  );
   const lastValue = React.useRef(value);
 
+  // The uncontrolled field keeps its own value: only the controlled one follows the prop
   React.useEffect(() => {
+    if (!isControlled) {
+      return;
+    }
+
     if (lastValue.current !== value) {
       lastValue.current = value;
       setCurrentValue(parseAndFormat(String(value)).text);
     }
-  }, [parseAndFormat, value]);
+  }, [isControlled, parseAndFormat, value]);
 
   const { CountryFlag, placeholder } = React.useMemo(
     () => parseAndFormat(currentValue),
@@ -107,7 +130,7 @@ const PhoneField: React.ForwardRefRenderFunction<HTMLDivElement, PhoneFieldProps
       const formatted = parseAndFormat(payload.text);
 
       setCurrentValue(payload.text);
-      onChange(event, {
+      onChange?.(event, {
         value: payload.text,
         placeholder: formatted.placeholder,
         CountryFlag: formatted.CountryFlag,
@@ -158,7 +181,7 @@ const PhoneField: React.ForwardRefRenderFunction<HTMLDivElement, PhoneFieldProps
       {...textFieldProps}
       // An explicit `startIcon={undefined}` (e.g. from <Autocomplete>) must not hide the flag
       startIcon={textFieldProps.startIcon ?? startIcon}
-      value={value}
+      value={isControlled ? value : currentValue}
       mask={getMask}
       parseInput={parsePhone}
       placeholder={textFieldProps.placeholder ?? placeholder}

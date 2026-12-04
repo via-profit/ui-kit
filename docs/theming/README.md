@@ -7,6 +7,7 @@
 - [Параметры темы](#параметры-темы)
 - [Шкала отступов](#шкала-отступов)
 - [Внутренние отступы](#внутренние-отступы)
+- [Размеры](#размеры)
 - [Оформление компонентов](#оформление-компонентов)
 - [Тёмная тема](#тёмная-тема)
 - [Использование темы](#использование-темы)
@@ -17,6 +18,8 @@
 ## Описание
 
 Компоненты берут из темы оформления цвета, скругления, `z-index`, рамку фокуса и тени. Тема создаётся функцией `createTheme` и передаётся компонентом `<ThemeProvider>`, который оборачивает провайдер [@emotion/react](https://emotion.sh/docs/theming). Все вложенные компоненты получают эту тему.
+
+`<ThemeProvider>` необязателен: без него компоненты оформляются темой по умолчанию (`createTheme()` без переопределений) и один раз пишут предупреждение в консоль. Это защищает от падения, но для своего оформления провайдер нужен. Проп `theme` тоже можно не передавать — тогда используется та же тема по умолчанию. Частичная тема домешивается поверх неё, поэтому незаданные токены не пропадают. Свои `styled`-компоненты из `@emotion/styled` по-прежнему требуют провайдера: фолбэк действует только на компоненты кита и хук `useTheme`.
 
 _Пример использования:_
 
@@ -131,7 +134,7 @@ const theme = createTheme({
 - `surface` — карточки и панели на странице: `Surface`, `Accordion`, `Table`;
 - `control` — приподнятые части контролов: ручка `Switch`.
 
-Ореол ползунка `Slider` при наведении и фокусе — не тень уровня, а состояние, как рамка фокуса: тема его не меняет. Проверить, у каких элементов тени темы, можно в [песочнице теней](../elevation-playground/README.md).
+Ореол ползунка `Slider` при наведении и фокусе — не тень уровня, а состояние, как рамка фокуса: тема его не меняет. Проверить, у каких элементов тени темы, можно в [песочнице теней](/docs/elevation-playground).
 - Тип: `{ popup?: string; surface?: string; control?: string }`
 - По умолчанию: `{}`
 
@@ -195,7 +198,40 @@ const theme = createTheme({
 });
 ```
 
-Как отступы влияют на компоненты, можно посмотреть в [песочнице](../playground/README.md).
+Как отступы влияют на компоненты, можно посмотреть в [песочнице](/docs/playground).
+
+## Размеры
+
+У компонентов с несколькими размерами одно имя на весь кит — `Size`:
+
+```ts
+type Size = 'small' | 'medium' | 'large';
+```
+
+Имя описывает место, а не пиксели, поэтому размер выбирается по смыслу:
+
+- `small` — компактные и второстепенные места: таблицы, панели инструментов, плотные списки;
+- `medium` — обычные формы и кнопки, размер по умолчанию;
+- `large` — главное действие экрана и сенсорные интерфейсы: цели не меньше 48px.
+
+| Компонент | `small` | `medium` | `large` |
+|---|---|---|---|
+| Tabs | 32px | 40px | 48px |
+| Pagination | шрифт 0.8em | 1em | 1.2em |
+| Avatar | 2em | 2.5em | 3.5em |
+| Spinner, LoadingOverlay | 1.2em | 2.4em | 4em |
+
+Высота вкладок указана при тексте 14px. Размеры в `em` зависят от размера шрифта родителя, поэтому интерфейс масштабируется целиком. У Avatar и Spinner можно передать и своё значение: CSS-длину или число пикселей.
+
+Своим компонентам размер удобно раскладывать той же таблицей, без цепочки условий:
+
+```ts
+import { sizeValue } from '@via-profit/ui-kit/ThemeProvider';
+
+const gap = sizeValue(size, { small: '0.25em', medium: '0.5em', large: '1em' });
+```
+
+`sizeValue` и список `SIZES` экспортируются из `ThemeProvider`; тип `Size` тоже.
 
 ## Оформление компонентов
 
@@ -203,24 +239,21 @@ const theme = createTheme({
 
 ## Тёмная тема
 
-`isDark: true` не превращает светлые цвета в тёмные — значения по умолчанию рассчитаны на светлую тему. Для тёмной темы передайте свои цвета фона, поверхностей и текста:
+`isDark: true` не превращает светлые цвета в тёмные — значения по умолчанию рассчитаны на светлую тему. Для тёмной темы есть готовый хелпер `createDarkTheme`: он ставит `isDark: true` и подставляет тёмные фон, поверхности и светлый текст, а ваши переопределения домешивает сверху.
 
 ```ts
-import { createTheme } from '@via-profit/ui-kit/ThemeProvider';
+import { createDarkTheme } from '@via-profit/ui-kit/ThemeProvider';
 
-export const darkTheme = createTheme({
-  isDark: true,
+export const darkTheme = createDarkTheme({
   color: {
-    backgroundPrimary: '#15181e',
-    backgroundSecondary: '#2d3440',
-    surface: '#262c36',
-    textPrimary: '#d8dce3',
-    textSecondary: '#8b93a1',
     accentPrimary: '#22c7d6',
-    accentPrimaryContrast: '#062a30',
   },
 });
 ```
+
+Значения по умолчанию тёмной темы: `backgroundPrimary` `#15181e`, `backgroundSecondary` `#2d3440`, `surface` `#262c36`, `textPrimary` `#d8dce3`, `textSecondary` `#8b93a1`, `accentPrimary` `#22c7d6`. Это отправная точка, а не готовый дизайн: проверьте контраст и при необходимости передайте свои цвета.
+
+Если нужна полная ручная тема, соберите её через `createTheme({ isDark: true, color: { … } })` — результат будет тем же.
 
 Чтобы переключать темы, храните название текущей темы в состоянии приложения и передавайте в `<ThemeProvider>` соответствующую тему.
 
@@ -238,7 +271,7 @@ const Card = styled.div`
 `;
 ```
 
-В компонентах — через хук `useTheme` из `@via-profit/ui-kit/ThemeProvider` (он же `useTheme` из `@emotion/react`):
+В компонентах — через хук `useTheme` из `@via-profit/ui-kit/ThemeProvider` (не из `@emotion/react`: хук кита возвращает тему по умолчанию, если провайдера нет):
 
 ```tsx
 import React from 'react';
@@ -285,16 +318,9 @@ export default Example;
 
 ## TypeScript
 
-Чтобы `theme` в стилях и `useTheme` были типизированы, расширьте тип темы `@emotion/react`. Например, создайте в проекте файл `@types/emotion.d.ts`:
+Цвет компонентов описан единым типом `ColorProp`: три имени темы (`'default'`, `'primary'`, `'secondary'`) плюс любой CSS-цвет как своё значение. Импорт: `import type { ColorProp } from '@via-profit/ui-kit/Color'`.
 
-```ts
-import '@emotion/react';
-import { UITheme } from '@via-profit/ui-kit/ThemeProvider';
-
-declare module '@emotion/react' {
-  export interface Theme extends UITheme {}
-}
-```
+Аугментация `Theme` для `@emotion/react` поставляется вместе с пакетом: после импорта любого компонента кита `theme` в `styled` и `useTheme` типизирован, копировать декларацию в проект не нужно. Если раньше вы держали у себя файл `@types/emotion.d.ts` с `interface Theme extends UITheme`, удалите его. Свои поля добавляйте declaration merging'ом (`interface Theme { … }`), а не вторым `extends`: два `extends` конфликтуют.
 
 Чтобы добавить в тему свои цвета, расширьте интерфейс `UIThemeOverrideColor` модуля `@via-profit/ui-kit`, например в файле `@types/ui-kit.d.ts`:
 

@@ -1,11 +1,14 @@
 import React from 'react';
-import { ThemeProvider as EmotionProvider, useTheme } from '@emotion/react';
+import { ThemeProvider as EmotionProvider } from '@emotion/react';
 
 import type Color from '../Color';
+import { getDefaultTheme, resolveTheme } from './theme';
 
-export { useTheme };
+export { useTheme } from './useTheme';
+export { getDefaultTheme, resolveTheme };
 
 export * from './createTheme';
+export * from './size';
 export * from './tokens';
 
 export type UITheme = Required<
@@ -116,7 +119,11 @@ export interface UIThemeOverrideZIndex {
 }
 
 export interface UIThemeOverrideShape {
-  readonly radiusFactor?: 0 | 0.1 | 0.2 | 0.3 | 0.4 | 0.5 | 0.6 | 0.7 | 0.8 | 0.9 | 1;
+  /**
+   * The base corner radius in `em`: `0` — square corners, `1` — fully rounded.
+   * The components multiply it for the larger surfaces, so any number works, not only the tenths
+   */
+  readonly radiusFactor?: number;
 }
 
 /**
@@ -200,14 +207,25 @@ export interface UIThemeOverrides {
 const ThemeProvider: React.FC<ThemeProviderProps> = props => {
   const { children, theme } = props;
 
-  return <EmotionProvider theme={theme}>{children}</EmotionProvider>;
+  return (
+    <EmotionProvider theme={resolveTheme(theme ?? getDefaultTheme())}>{children}</EmotionProvider>
+  );
 };
 
 export type CreateTheme = (overrides?: UIThemeOverrides) => UITheme;
 
 export interface ThemeProviderProps {
   readonly children: React.ReactNode | readonly React.ReactNode[];
-  readonly theme: UITheme;
+  readonly theme?: UITheme;
 }
 
 export default ThemeProvider;
+
+/**
+ * The theme of the kit is the theme of `@emotion/react`.
+ * The augmentation ships with the package, so the consumers get the typed `theme`
+ * in `styled` and `useTheme` without copying the declaration into their project
+ */
+declare module '@emotion/react' {
+  export interface Theme extends UITheme {}
+}

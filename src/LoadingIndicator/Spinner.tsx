@@ -1,17 +1,18 @@
 import * as React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
 
+import type { Size } from '../ThemeProvider/size';
 import SpinnerCircle, { DEFAULT_SIZE, toCssSize } from './SpinnerCircle';
-import LoadingOverlay, { LoadingOverlayProps } from './LoadingOverlay';
 
 export interface SpinnerProps extends React.HTMLAttributes<HTMLSpanElement> {
   /**
-   * Spinner diameter: a number is in pixels, a string is any CSS length (`'1em'`, `'3rem'`)\
+   * Spinner diameter: `small` (1.2em), `medium` (2.4em), `large` (4em),
+   * a number in pixels or any CSS length (`'1em'`, `'3rem'`)\
    * \
-   * **Default**: `'2.4em'`
+   * **Default**: `medium`
    */
-  readonly size?: number | string;
+  readonly size?: Size | number | string;
 
   /**
    * If `true`, the spinner takes all the free space of a flex parent and is centered in it
@@ -56,25 +57,5 @@ const Spinner: React.ForwardRefRenderFunction<HTMLSpanElement, SpinnerProps> = (
 
 const SpinnerWithRef = React.forwardRef(Spinner);
 SpinnerWithRef.displayName = 'Spinner';
-
-/**
- * @deprecated Use `Spinner` instead
- */
-export const StaticLoadingIndicator = SpinnerWithRef;
-
-/**
- * @deprecated Use `SpinnerProps` instead
- */
-export type StaticLoadingIndicatorProps = SpinnerProps;
-
-/**
- * @deprecated Use `LoadingOverlay` from `@via-profit/ui-kit/LoadingIndicator` instead
- */
-export const LoadingIndicator = LoadingOverlay;
-
-/**
- * @deprecated Use `LoadingOverlayProps` instead
- */
-export type LoadingIndicatorProps = LoadingOverlayProps;
 
 export default SpinnerWithRef;

@@ -1,21 +1,41 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
+import type { Size } from '../ThemeProvider/size';
+import type { ColorProp } from '../Color';
+
+/** The built-in sizes of the avatar; any other string is used as a CSS length */
+export type AvatarSize = Size | (string & Record<never, never>);
+
+const AVATAR_SIZES: Record<Size, string> = {
+  small: '2em',
+  medium: '2.5em',
+  large: '3.5em',
+};
+
+const resolveAvatarSize = (size?: AvatarSize): string => {
+  if (!size) {
+    return AVATAR_SIZES.medium;
+  }
+
+  return size in AVATAR_SIZES ? AVATAR_SIZES[size as Size] : size;
+};
 
 export type AvatarContainerProps = React.HTMLAttributes<HTMLSpanElement> & {
   /**
    * You can pass the primary, default, secondary name of the colors or your specified color value
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
   /**
-   * Avatar size variant\
+   * Avatar size: `small` (2em), `medium` (2.5em), `large` (3.5em)
+   * or any CSS length (`'48px'`, `'3rem'`)\
    * \
-   * **Default**: `2.5em`
+   * **Default**: `medium`
    */
-  readonly size?: string;
+  readonly size?: AvatarSize;
 };
 
 type StyledProps = {
-  readonly $size?: string;
+  readonly $size: string;
 };
 
 const StyledAvatar = styled.span<StyledProps>`
@@ -27,8 +47,8 @@ const StyledAvatar = styled.span<StyledProps>`
   transition: all 180ms ease-out 0s;
   background: none;
   position: relative;
-  width: ${({ $size }) => $size || '2.5em'};
-  height: ${({ $size }) => $size || '2.5em'};
+  width: ${({ $size }) => $size};
+  height: ${({ $size }) => $size};
   display: inline-flex;
   align-items: center;
   color: ${({ theme }) => theme.color.textPrimary.toString()};
@@ -42,7 +62,7 @@ const AvatarContainer: React.ForwardRefRenderFunction<HTMLSpanElement, AvatarCon
   const { children, size, color, ...nativeProps } = props;
 
   return (
-    <StyledAvatar {...nativeProps} $size={size} ref={ref}>
+    <StyledAvatar {...nativeProps} $size={resolveAvatarSize(size)} ref={ref}>
       {children}
     </StyledAvatar>
   );

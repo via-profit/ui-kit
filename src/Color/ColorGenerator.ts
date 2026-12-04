@@ -138,7 +138,15 @@ export class ColorGenerator {
    * Возвращает доступные палитры
    */
   public static getPalettes() {
-    return { ...this.palettes };
+    // A fresh array per palette: the caller must not be able to mutate the generator state
+    const palettes = this.palettes;
+    const copy = {} as typeof palettes;
+
+    (Object.keys(palettes) as Array<keyof typeof palettes>).forEach(name => {
+      copy[name] = [...palettes[name]];
+    });
+
+    return copy;
   }
 
   private static stringToHashCode(str: string): number {

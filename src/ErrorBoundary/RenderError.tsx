@@ -1,9 +1,7 @@
 import * as React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
-import createTheme from '../ThemeProvider/createTheme';
 import Heading1 from '../Typography/H1';
-import ThemeProvider from '../ThemeProvider';
 import Paragraph from '../Typography/Paragraph';
 import Surface from '../Surface';
 import Strong from '../Typography/Strong';
@@ -55,27 +53,23 @@ const RenderError: React.FC<RenderErrorProps> = props => {
     return { name, message, stack };
   }, [error]);
 
-  const theme = createTheme();
-
   return (
-    <ThemeProvider theme={theme}>
-      <Container>
-        <StyledSurface>
-          {isDev ? (
-            <>
-              <StyledHeading>{name}</StyledHeading>
-              <Strong>{message}</Strong>
-              {stack !== '' && <Paragraph>{stack}</Paragraph>}
-            </>
-          ) : (
-            <>
-              <StyledHeading>{title}</StyledHeading>
-              <Paragraph>{description}</Paragraph>
-            </>
-          )}
-        </StyledSurface>
-      </Container>
-    </ThemeProvider>
+    <Container>
+      <StyledSurface>
+        {isDev ? (
+          <>
+            <StyledHeading>{name}</StyledHeading>
+            <Strong>{message}</Strong>
+            {stack !== '' && <Paragraph>{stack}</Paragraph>}
+          </>
+        ) : (
+          <>
+            <StyledHeading>{title}</StyledHeading>
+            <Paragraph>{description}</Paragraph>
+          </>
+        )}
+      </StyledSurface>
+    </Container>
   );
 };
 

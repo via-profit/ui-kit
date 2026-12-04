@@ -1,4 +1,5 @@
 import React from 'react';
+import type { ColorProp } from '../Color';
 
 export type RadioGroupContextValue = {
   readonly name: string;
@@ -13,7 +14,7 @@ export type RadioGroupContextValue = {
   readonly disabled?: boolean;
   readonly required?: boolean;
   readonly error?: boolean;
-  readonly color?: string;
+  readonly color?: ColorProp;
 };
 
 /**

@@ -1,5 +1,5 @@
 import * as React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
 
 import { fieldPadding, FIELD_TEXT_SCALE } from '../ThemeProvider/tokens';

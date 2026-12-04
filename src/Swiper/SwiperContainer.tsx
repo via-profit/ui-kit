@@ -1,4 +1,4 @@
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import React from 'react';
 
 export type SwiperContainerProps = React.HTMLAttributes<HTMLDivElement>;

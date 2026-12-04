@@ -7,6 +7,7 @@ import Icon, { CheckboxIconProps } from './CheckboxIcon';
 import TextWrapper, { CheckboxTextWrapperProps } from './CheckboxTextWrapper';
 import Asterisk, { CheckboxAsteriskProps } from './CheckboxAsterisk';
 import ErrorText, { CheckboxErrorTextProps } from './CheckboxErrorText';
+import type { ColorProp } from '../Color';
 
 export type { CheckboxLabelPosition };
 
@@ -48,7 +49,7 @@ export type CheckboxProps = Omit<
    * You can pass the primary, default, secondary name of the colors or your specified color value
    * Default: `default`
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
 
   /**
    * Position of the label relative to the checkbox

@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { themePadding, BORDER_WIDTH } from '../ThemeProvider/tokens';
 
 export type TableHeaderCellProps = React.ThHTMLAttributes<HTMLTableCellElement>;

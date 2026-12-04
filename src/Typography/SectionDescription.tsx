@@ -1,4 +1,4 @@
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import Paragraph from './Paragraph';
 

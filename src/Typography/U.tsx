@@ -1,4 +1,4 @@
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 const U = styled.u`
   font-size: 1em;

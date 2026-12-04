@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { css, Theme } from '@emotion/react';
 
 import Color from '../Color';

@@ -1,10 +1,25 @@
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { keyframes } from '@emotion/react';
+
+import type { Size } from '../ThemeProvider/size';
 
 // The size of the spinner before the `size` property (2em plus the ring), so nothing changes
 export const DEFAULT_SIZE = '2.4em';
 
-export const toCssSize = (size: number | string) => (typeof size === 'number' ? `${size}px` : size);
+/** The named sizes of the spinner: `small` for inline places, `large` for the empty states */
+const SPINNER_SIZES: Record<Size, string> = {
+  small: '1.2em',
+  medium: DEFAULT_SIZE,
+  large: '4em',
+};
+
+export const toCssSize = (size: Size | number | string) => {
+  if (typeof size === 'number') {
+    return `${size}px`;
+  }
+
+  return size in SPINNER_SIZES ? SPINNER_SIZES[size as Size] : size;
+};
 
 const spin = keyframes`
     to {

@@ -3,10 +3,11 @@ import { css, Theme } from '@emotion/react';
 import Color from '../Color';
 import type { ButtonGroupOrientation } from '../ButtonGroup/ButtonGroupContext';
 import { CONTROL_BORDER } from '../ThemeProvider/tokens';
+import type { ColorProp } from '../Color';
 
 export type ButtonVariant = 'standard' | 'outlined' | 'plain' | 'soft';
 
-type ButtonColor = 'default' | 'primary' | 'secondary' | string | undefined;
+type ButtonColor = ColorProp | undefined;
 
 type StyledProps = {
   readonly $variant: ButtonVariant;
@@ -23,7 +24,7 @@ const parseColor = (color: string, fallback: Color) => {
   try {
     return Color.fromString(color);
   } catch (err) {
-    console.error(`invalid color value «${color}»`);
+    console.warn(`invalid color value «${color}»`);
 
     return fallback;
   }
@@ -76,7 +77,7 @@ const getAccentColor = (color: ButtonColor, theme: Theme) => {
 };
 
 const focusOutlineColor = (color: Color, theme: Theme) =>
-  color.rgbString() === theme.color.accentPrimary.rgbString()
+  color.toRgbString() === theme.color.accentPrimary.toRgbString()
     ? theme.color.textPrimary.toString()
     : theme.color.accentPrimary.toString();
 

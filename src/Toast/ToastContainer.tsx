@@ -1,7 +1,8 @@
 import React from 'react';
 import ReactDOM from 'react-dom';
-import styled from '@emotion/styled';
-import { css, useTheme } from '@emotion/react';
+import styled from '../ThemeProvider/styled';
+import { css } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Card, { ToastCardProps } from './ToastCard';
 import Icon, { ToastIconProps } from './ToastIcon';

@@ -1,14 +1,16 @@
 import React from 'react';
-import styled from '@emotion/styled';
-import { css, useTheme } from '@emotion/react';
+import styled from '../ThemeProvider/styled';
+import { css } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Color from '../Color';
 import useSliderColor from './useSliderColor';
 import type { SliderOrientation } from './SliderContainer';
 import { themeFocusRing } from '../ThemeProvider/tokens';
+import type { ColorProp } from '../Color';
 
 export type SliderThumbProps = React.HTMLAttributes<HTMLSpanElement> & {
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
   readonly orientation: SliderOrientation;
   readonly disabled: boolean;
 

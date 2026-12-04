@@ -16,6 +16,22 @@ export interface FormatParsedPayload {
 export type ParseInput = (value: string, mask: Mask, caret?: number) => ParseInputPayload;
 export type FormatParsed = (parsedValue: string, mask: Mask, caret: number) => FormatParsedPayload;
 
+// The compiled matchers are cached: the same mask object reuses them for every character.
+// The fresh-RegExp-per-call semantics is kept: the stateful flags are dropped,
+// so .test never advances anywhere
+const matchers = new WeakMap<RegExp, RegExp>();
+
+const matcher = (pattern: RegExp): RegExp => {
+  let compiled = matchers.get(pattern);
+
+  if (!compiled) {
+    compiled = new RegExp(pattern.source, pattern.flags.replace(/[gy]/g, ''));
+    matchers.set(pattern, compiled);
+  }
+
+  return compiled;
+};
+
 export const useMasked = () => {
   const parseInput: ParseInput = React.useCallback((value, mask, caret) => {
     const data = {
@@ -36,7 +52,7 @@ export const useMasked = () => {
         }
 
         if (pattern instanceof RegExp) {
-          return new RegExp(pattern).test(character);
+          return matcher(pattern).test(character);
         }
 
         return false;
@@ -84,7 +100,7 @@ export const useMasked = () => {
 
       // A mask literal (e.g. a shifted separator) got into a RegExp position:
       // drop the char and try the same pattern with the next one, otherwise the rest of input is lost
-      if (pattern instanceof RegExp && !new RegExp(pattern).test(char) && mask.includes(char)) {
+      if (pattern instanceof RegExp && !matcher(pattern).test(char) && mask.includes(char)) {
         if (data.charIndex < (caret || 0)) {
           data.caret -= 1;
         }
@@ -96,7 +112,7 @@ export const useMasked = () => {
       // If char is correct (matched with Regexp pattern)
       // then accept char into text
       // and increment the charIndex and caret
-      if (pattern instanceof RegExp && new RegExp(pattern).test(char)) {
+      if (pattern instanceof RegExp && matcher(pattern).test(char)) {
         data.text = `${data.text}${char}`;
         data.charIndex += 1;
         filledCount += 1;

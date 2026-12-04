@@ -6,6 +6,7 @@ import Items, { RadioGroupItemsProps, RadioGroupOrientation } from './RadioGroup
 import Asterisk, { RadioGroupAsteriskProps } from './RadioGroupAsterisk';
 import ErrorText, { RadioGroupErrorTextProps } from './RadioGroupErrorText';
 import RadioGroupContext, { RadioGroupContextValue } from './RadioGroupContext';
+import type { ColorProp } from '../Color';
 
 export type { RadioGroupOrientation };
 
@@ -46,7 +47,7 @@ export type RadioGroupProps = Omit<
   /**
    * The color of all the radio buttons
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
 
   /**
    * Disables all the radio buttons

@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../../ThemeProvider/styled';
 
 export interface ModalOverlayProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
@@ -28,8 +28,8 @@ const StyledModalOverlay = styled.div<StyledProps>`
   z-index: ${({ theme }) => theme.zIndex.modal};
   background-color: ${({ theme }) =>
     theme.isDark
-      ? theme.color.backgroundPrimary.darken(30).alpha(0.8).rgbString()
-      : theme.color.textPrimary.darken(30).alpha(0.8).rgbString()};
+      ? theme.color.backgroundPrimary.darken(30).alpha(0.8).toRgbString()
+      : theme.color.textPrimary.darken(30).alpha(0.8).toRgbString()};
   opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
   transition: opacity 120ms ease-out;
 `;

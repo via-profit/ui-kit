@@ -1,13 +1,14 @@
 import React from 'react';
-import styled from '@emotion/styled';
-import { useTheme } from '@emotion/react';
+import styled from '../ThemeProvider/styled';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import ButtonBase from '../Button/ButtonBase';
 import Color from '../Color';
 import DeleteIcon from './BadgeDeleteIcon';
+import type { ColorProp } from '../Color';
 
 export type BadgeDeleteButtonProps = React.HTMLAttributes<HTMLButtonElement> & {
-  readonly color?: 'primary' | 'secondary' | 'default' | string;
+  readonly color?: ColorProp;
   readonly variant?: 'standard' | 'outlined' | 'soft';
 };
 

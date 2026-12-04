@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 
 import Chevron from './Chevron';
 import { themeFocusRing, themePadding } from '../ThemeProvider/tokens';

@@ -1,5 +1,5 @@
 import React from 'react';
-import styled from '@emotion/styled';
+import styled from '../ThemeProvider/styled';
 import { themeFocusRing } from '../ThemeProvider/tokens';
 
 export type ToastActionProps = React.ButtonHTMLAttributes<HTMLButtonElement>;

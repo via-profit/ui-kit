@@ -27,6 +27,7 @@ npm run website
 ```sh
 npm run lint:check
 npm run typecheck
+npm test
 npm run build
 npm pack --dry-run ./dist
 npm --prefix website run lint

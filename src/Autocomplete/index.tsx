@@ -19,6 +19,7 @@ const Autocomplete = React.forwardRef(
       multiple,
       selectedItemToString,
       value,
+      defaultValue,
       ...restProps
     } = props;
 
@@ -28,7 +29,7 @@ const Autocomplete = React.forwardRef(
         items,
         selectedItemToString,
         filterItems,
-        value,
+        value: typeof value !== 'undefined' ? value : (defaultValue ?? null),
         isOpen,
         multiple,
       }),

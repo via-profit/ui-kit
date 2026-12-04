@@ -22,7 +22,7 @@ export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextArea
 
   /**
    * Text or ReactNode to show in error element\
-   * Will be displaed only if `error` property is tru
+   * Will be displayed only if the `error` property is true
    */
   readonly errorText?: React.ReactNode;
 
@@ -132,6 +132,12 @@ const TextArea: React.ForwardRefRenderFunction<HTMLDivElement, TextAreaProps> = 
   // useId is stable between server and client renders
   const generatedID = React.useId();
   const inputID = typeof id === 'string' ? id : generatedID;
+  const errorTextID = `${inputID}-error`;
+  // The native error is described by the text under the field: only while the error is shown
+  const describedBy =
+    [nativeInputProps['aria-describedby'], error && errorText ? errorTextID : null]
+      .filter(Boolean)
+      .join(' ') || undefined;
 
   const inputChange: React.ChangeEventHandler<HTMLTextAreaElement> = React.useCallback(
     event => {
@@ -221,6 +227,8 @@ const TextArea: React.ForwardRefRenderFunction<HTMLDivElement, TextAreaProps> = 
           hasEndIcon={hasEndIcon}
           ref={inputRef}
           id={inputID}
+          aria-invalid={error ? true : nativeInputProps['aria-invalid']}
+          aria-describedby={describedBy}
           onChange={inputChange}
           onFocus={inputFocus}
           onBlur={inputBlur}
@@ -229,7 +237,9 @@ const TextArea: React.ForwardRefRenderFunction<HTMLDivElement, TextAreaProps> = 
           <overridesMap.IconWrapper position="end">{endIcon}</overridesMap.IconWrapper>
         )}
       </overridesMap.InputWrapper>
-      <overridesMap.ErrorText error={error}>{errorText}</overridesMap.ErrorText>
+      <overridesMap.ErrorText id={errorTextID} error={error}>
+        {errorText}
+      </overridesMap.ErrorText>
     </overridesMap.Container>
   );
 };

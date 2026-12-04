@@ -114,8 +114,6 @@ import { H1, H2, Paragraph, Strong, Ul, Li } from '@via-profit/ui-kit/Typography
 | `SectionTitle` | `<h2>` | по центру, линия под текстом |
 | `SectionDescription` | `<p>` | по центру |
 
-`Base` устарел — используйте `Span`.
-
 ### `Paragraph`
 
 #### `noMargin`

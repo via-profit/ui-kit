@@ -92,6 +92,11 @@ const docPages: Readonly<Record<string, () => Promise<DocPageModule>>> = {
     import(/* webpackChunkName: "doc-page-popper" */ '~/pages/Docs/Popper/PopperOverview'),
   'click-outside': () =>
     import(/* webpackChunkName: "doc-page-click-outside" */ '~/pages/Docs/ClickOutside/ClickOutsideOverview'),
+  'error-boundary': () =>
+    import(/* webpackChunkName: "doc-page-error-boundary" */ '~/pages/Docs/ErrorBoundary/ErrorBoundaryOverview'),
+  image: () => import(/* webpackChunkName: "doc-page-image" */ '~/pages/Docs/Image/ImageOverview'),
+  'no-ssr': () =>
+    import(/* webpackChunkName: "doc-page-no-ssr" */ '~/pages/Docs/NoSSR/NoSSROverview'),
   highlighted: () =>
     import(/* webpackChunkName: "doc-page-highlighted" */ '~/pages/Docs/Highlighted/HighlightedOverview'),
 };

@@ -8,6 +8,7 @@ import Track, { SwitchTrackProps } from './SwitchTrack';
 import Wrapper, { SwitchWrapperProps } from './SwitchWrapper';
 import ErrorText, { SwitchErrorTextProps } from './SwitchErrorText';
 import Asterisk, { SwitchAsteriskProps } from './SwitchAsterisk';
+import type { ColorProp } from '../Color';
 
 export type SwitchProps = Omit<SwitchToggleWrapperProps, 'checked' | 'onChange' | 'disabled'> & {
   /**
@@ -23,7 +24,7 @@ export type SwitchProps = Omit<SwitchToggleWrapperProps, 'checked' | 'onChange' 
 
   /**
    * Text or ReactNode to show in error element\
-   * Will be displaed only if `error` property is tru
+   * Will be displayed only if the `error` property is true
    */
   readonly errorText?: React.ReactNode;
 
@@ -55,7 +56,7 @@ export type SwitchProps = Omit<SwitchToggleWrapperProps, 'checked' | 'onChange' 
   /**
    * You can pass the primary, default, secondary name of the colors or your specified color value
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
 
   /**
    * This property changes position of switch and its label.

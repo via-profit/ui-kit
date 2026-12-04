@@ -7,6 +7,7 @@ import Thumb, { SliderThumbProps } from './SliderThumb';
 import Mark, { SliderMarkProps } from './SliderMark';
 import MarkLabel, { SliderMarkLabelProps } from './SliderMarkLabel';
 import { clamp, snapToStep, valueToPercent } from './utils';
+import type { ColorProp } from '../Color';
 
 export type { SliderOrientation };
 
@@ -90,7 +91,7 @@ export type SliderProps<V extends SliderValue = number> = Omit<
    * You can pass the primary, default, secondary name of the colors or your specified color value
    * Default: `default`
    */
-  readonly color?: 'default' | 'primary' | 'secondary' | string;
+  readonly color?: ColorProp;
 
   /**
    * The name of the hidden input with the value, for the form submission.

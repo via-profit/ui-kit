@@ -38,7 +38,7 @@ const ExampleTabsVariants: React.FC = () => {
         </TabList>
       </Tabs>
       <Stack direction="row" gap="lg" wrap align="center">
-        {(['s', 'm', 'l'] as const).map(size => (
+        {(['small', 'medium', 'large'] as const).map(size => (
           <Tabs key={size} defaultValue="day" size={size}>
             <TabList aria-label={intl.formatMessage({ defaultMessage: 'Период' })}>
               <Tab value="day">

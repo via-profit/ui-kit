@@ -130,14 +130,19 @@ parseInputByTemplate('31.02.2003', 'dd.mm.yyyy'); // null — такой дат�
 Помимо перечисленных ниже, `<DatePicker>` принимает свойства [текстового поля](../text-field/README.md#свойства) (кроме `value`, `onChange` и `overrides`) и свойства [календаря](../calendar/README.md#свойства): `minDate`, `maxDate`, `locale`, `weekStartDay`, `weekDayLabelFormat`, `displayLeadingZero`, `markToday`, `badges`, `heading`, `subheading`, `todayButtonLabel`, `resetButtonLabel`, `view`, `views`, `footer`.
 
 ### `value`
-Выбранная дата.
+Выбранная дата. Это управляемый режим: передавайте `value` вместе с `onChange`.
 - Тип: `Date | null`
-- Обязательное: **да**
+- Обязательное: нет
+
+### `defaultValue`
+Начальная дата неуправляемого выбора. Дальше кит хранит дату сам, а `onChange` продолжает вызываться.
+- Тип: `Date | null`
+- Обязательное: нет
 
 ### `onChange`
 Вызывается с новой датой или с `null`, если поле очищено.
 - Тип: `(date: Date | null) => void`
-- Обязательное: **да**
+- Обязательное: нет
 
 ### `template`
 Шаблон даты. Подробнее в разделе [Шаблон даты](#шаблон-даты).

@@ -1,5 +1,5 @@
 import React from 'react';
-import { useTheme } from '@emotion/react';
+import { useTheme } from '../ThemeProvider/useTheme';
 
 import Popper, { AnchorPos } from '../Popper';
 import ClickOutside from '../ClickOutside';
