@@ -20,7 +20,8 @@ const PhoneTextFieldWithRef: React.ForwardRefRenderFunction<HTMLDivElement, Text
   p,
   r,
 ) => {
-  const { value, onChange, ...restProps } = p;
+  // The native defaultValue of the input is not a phone value: PhoneField has its own one
+  const { value, onChange, defaultValue: _defaultValue, ...restProps } = p;
 
   return (
     <PhoneField

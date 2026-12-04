@@ -1,25 +1,48 @@
 /* eslint-disable */
 
 const path = require('node:path');
-const { exec } = require('node:child_process');
+const { execFile } = require('node:child_process');
 const fs = require('fs-extra');
 
+const packagePath = path.resolve(__dirname, '..');
+
+/**
+ * The compiler of the project itself, not the `tsc` from PATH:
+ * a global stub or broken bin links would hide the real error
+ */
+const typescriptPath = (() => {
+  try {
+    return require.resolve('typescript/bin/tsc');
+  } catch (error) {
+    return null;
+  }
+})();
 
 const buildPackage = (tsconfig = 'tsconfig.json') =>
   new Promise((resolve, reject) => {
-    // Build the project
-    const process = exec(`npx tsc -p ${tsconfig}`);
+    if (!typescriptPath) {
+      reject(
+        'TypeScript is not installed. Run `npm install` (or `npm rebuild` if node_modules is already there) and try again',
+      );
 
-    process.stdout.on('data', data => {
+      return;
+    }
+
+    // Build the project
+    const child = execFile(process.execPath, [typescriptPath, '-p', tsconfig], {
+      cwd: packagePath,
+    });
+
+    child.stdout.on('data', data => {
       console.log(Buffer.from(data).toString());
     });
 
     // The result is decided by the exit code, stderr may contain just warnings
-    process.stderr.on('data', data => {
+    child.stderr.on('data', data => {
       console.error(`stderr ${data}`);
     });
 
-    process.on('close', code => {
+    child.on('close', code => {
       if (code === 0) {
         resolve(0);
 
@@ -70,7 +93,6 @@ const createExports = buildPath => {
 };
 
 const build = async () => {
-  const packagePath = path.resolve(__dirname, '..');
   const buildPath = path.resolve(packagePath, './dist');
 
   // The files of the removed modules from the previous builds must not get into the package

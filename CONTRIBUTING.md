@@ -22,6 +22,10 @@ npm run website
 Сайт открывается на `http://localhost:8080`. Компоненты берутся прямо из `src/`,
 собирать или публиковать библиотеку перед запуском сайта не нужно.
 
+Если `npm run build` пишет «This is not the tsc command you are looking for» или
+`tsc: not found`, установка зависимостей неполная: выполните `npm install`
+(или `npm rebuild`, если `node_modules` уже на месте).
+
 Проверки из корня:
 
 ```sh

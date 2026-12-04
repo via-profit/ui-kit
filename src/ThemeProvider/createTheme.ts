@@ -57,7 +57,9 @@ export const createTheme: CreateTheme = overrides => {
     },
   };
 
-  const defaultColors: Required<NonNullable<UIThemeOverrides['color']>> = {
+  // The inferred keys: the consumers may augment UIThemeOverrideColor with their own tokens,
+  // and the defaults must not require them
+  const defaultColors = {
     backgroundPrimary: '#fafafa',
     backgroundSecondary: '#0e1200',
     textPrimary: '#0b1643',
