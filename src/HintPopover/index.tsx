@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import React from 'react';
 import { useTheme } from '../ThemeProvider/useTheme';
 
@@ -82,9 +83,10 @@ export interface HintPopoverOverrides {
  * Closes by the outside click and by Escape, Escape returns the focus to the button
  */
 const HintPopover: React.FC<HintPopoverProps> = props => {
+  const messages = useUiMessages();
   const {
     children,
-    label = 'Hint',
+    label = messages.hint,
     icon,
     placement = 'bottom-start',
     isOpen,

@@ -1,3 +1,4 @@
+import { useUiMessages } from '../../UiMessagesProvider';
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
 
@@ -51,12 +52,13 @@ const MessageBoxFooter: React.ForwardRefRenderFunction<HTMLDivElement, MessageBo
   props,
   ref,
 ) => {
+  const messages = useUiMessages();
   const { onRequestClose, okButtonLabel, ...nativeProps } = props;
 
   return (
     <Footer {...nativeProps} ref={ref}>
       <Button onClick={onRequestClose}>
-        {typeof okButtonLabel === 'undefined' ? 'OK' : okButtonLabel}
+        {typeof okButtonLabel === 'undefined' ? messages.ok : okButtonLabel}
       </Button>
     </Footer>
   );

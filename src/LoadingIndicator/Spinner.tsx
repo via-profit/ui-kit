@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import * as React from 'react';
 import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
@@ -45,11 +46,12 @@ const Container = styled.span<{ readonly $fill: boolean }>`
  * Inline loading spinner: takes place in the layout, e.g. inside a button, a field or a list
  */
 const Spinner: React.ForwardRefRenderFunction<HTMLSpanElement, SpinnerProps> = (props, ref) => {
+  const messages = useUiMessages();
   const { size = DEFAULT_SIZE, fill = true, ...nativeProps } = props;
 
   return (
     // Announced by screen readers; the label can be replaced by the props
-    <Container role="status" aria-label="Loading" {...nativeProps} $fill={fill} ref={ref}>
+    <Container role="status" aria-label={messages.loading} {...nativeProps} $fill={fill} ref={ref}>
       <SpinnerCircle $size={toCssSize(size)} />
     </Container>
   );

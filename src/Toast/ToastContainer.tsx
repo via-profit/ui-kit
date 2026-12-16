@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import styled from '../ThemeProvider/styled';
@@ -205,19 +206,20 @@ const useWindowFocused = () => {
 };
 
 const ToastContainer: React.FC<ToastContainerProps> = props => {
+  const messages = useUiMessages();
   const {
     containerId,
     position = 'top-right',
     autoClose = TOAST_DEFAULT_AUTO_CLOSE,
     limit,
     closeButton = true,
-    closeButtonLabel = 'Close',
+    closeButtonLabel = messages.close,
     closeOnClick = true,
     pauseOnHover = true,
     pauseOnFocusLoss = true,
     newestOnTop = false,
     hotkey = 'F8',
-    label = 'Notifications',
+    label = messages.notifications,
     zIndex,
     overrides,
   } = props;

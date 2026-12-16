@@ -1,3 +1,4 @@
+import { useUiMessages } from '../../UiMessagesProvider';
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
 
@@ -62,16 +63,17 @@ const ConfirmBoxFooter: React.ForwardRefRenderFunction<HTMLDivElement, ConfirmBo
   props,
   ref,
 ) => {
+  const messages = useUiMessages();
   const { onRequestClose, onRequestYes, dismissButtonLabel, confirmButtonLabel, ...nativeProps } =
     props;
 
   return (
     <StyledConfirmBoxFooter {...nativeProps} ref={ref}>
       <Button onClick={onRequestClose} tabIndex={2}>
-        {typeof dismissButtonLabel === 'undefined' ? 'Dismiss' : dismissButtonLabel}
+        {typeof dismissButtonLabel === 'undefined' ? messages.dismiss : dismissButtonLabel}
       </Button>
       <Button color="primary" onClick={onRequestYes} tabIndex={1}>
-        {typeof confirmButtonLabel === 'undefined' ? 'Confirm' : confirmButtonLabel}
+        {typeof confirmButtonLabel === 'undefined' ? messages.confirm : confirmButtonLabel}
       </Button>
     </StyledConfirmBoxFooter>
   );

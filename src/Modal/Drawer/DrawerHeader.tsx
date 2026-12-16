@@ -1,3 +1,4 @@
+import { useUiMessages } from '../../UiMessagesProvider';
 import type { DrawerSize } from './index';
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
@@ -83,6 +84,7 @@ const DrawerHeader: React.ForwardRefRenderFunction<HTMLDivElement, DrawerHeaderP
   props,
   ref,
 ) => {
+  const messages = useUiMessages();
   const {
     header,
     anchor: _anchor,
@@ -90,7 +92,7 @@ const DrawerHeader: React.ForwardRefRenderFunction<HTMLDivElement, DrawerHeaderP
     toolbar: _toolbar,
     children,
     showCloseButton,
-    closeButtonLabel = 'Close',
+    closeButtonLabel = messages.close,
     dialogID,
     onRequestClose,
     ...nativeProps

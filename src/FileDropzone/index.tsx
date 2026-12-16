@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import React from 'react';
 import styled from '../ThemeProvider/styled';
 
@@ -141,16 +142,17 @@ const FileDropzone: React.ForwardRefRenderFunction<HTMLDivElement, FileDropzoneP
   props,
   ref,
 ) => {
+  const messages = useUiMessages();
   const {
     value,
     onChange,
     accept,
     maxSize,
     onReject,
-    label = 'Choose a file',
+    label = messages.chooseFile,
     hint,
-    replaceLabel = 'Replace',
-    removeLabel = 'Remove the file',
+    replaceLabel = messages.replaceFile,
+    removeLabel = messages.removeFile,
     formatSize = formatFileSize,
     disabled = false,
     overrides,

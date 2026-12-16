@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import React from 'react';
 
 import IconWrapper, { BadgeIconWrapperProps } from './BadgeIconWrapper';
@@ -99,6 +100,7 @@ export interface BadgeBaseOverrides {
 }
 
 const BadgeBase: React.ForwardRefRenderFunction<HTMLSpanElement, BadgeBaseProps> = (props, ref) => {
+  const messages = useUiMessages();
   const {
     children,
     startIcon,
@@ -107,7 +109,7 @@ const BadgeBase: React.ForwardRefRenderFunction<HTMLSpanElement, BadgeBaseProps>
     variant,
     overrides,
     onDelete,
-    deleteButtonLabel = 'Delete',
+    deleteButtonLabel = messages.delete,
     onClick,
     onKeyDown,
     ...nativeProps

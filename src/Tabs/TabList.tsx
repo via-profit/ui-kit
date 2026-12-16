@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import React from 'react';
 import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
@@ -104,6 +105,7 @@ const getEnabledTabs = (list: HTMLElement) =>
   );
 
 const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (props, ref) => {
+  const messages = useUiMessages();
   const { children, onKeyDown, onScroll, ...nativeProps } = props;
   const {
     orientation,
@@ -333,7 +335,7 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
       {showButtons && (
         <ScrollButton
           type="button"
-          aria-label="Scroll tabs backward"
+          aria-label={messages.scrollTabsBack}
           disabled={!scrollState.start}
           $allowMobile={allowScrollButtonsMobile}
           onClick={() => scroll(-1)}
@@ -356,7 +358,7 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
       {showButtons && (
         <ScrollButton
           type="button"
-          aria-label="Scroll tabs forward"
+          aria-label={messages.scrollTabsForward}
           disabled={!scrollState.end}
           $allowMobile={allowScrollButtonsMobile}
           onClick={() => scroll(1)}

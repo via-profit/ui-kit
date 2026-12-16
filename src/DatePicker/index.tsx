@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import useOpenState, { type OpenStateProps } from '../utils/useOpenState';
 import React, { MouseEventHandler } from 'react';
 import styled from '../ThemeProvider/styled';
@@ -157,6 +158,7 @@ const StyledMaskedField = styled(MaskedField)`
 `;
 
 const DatePicker: React.FC<DatePickerProps> = props => {
+  const messages = useUiMessages();
   const {
     value,
     defaultValue,
@@ -190,7 +192,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     ...restInputProps
   } = props;
 
-  const calendarLabel = calendarButtonTooltip ?? 'Choose date';
+  const calendarLabel = calendarButtonTooltip ?? messages.chooseDate;
 
   // The default limits are created once, otherwise every render invalidates the memoized values
   const minDate = React.useMemo(

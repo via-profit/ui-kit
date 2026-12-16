@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import * as React from 'react';
 import styled from '../ThemeProvider/styled';
 
@@ -32,11 +33,12 @@ const LoadingOverlay: React.ForwardRefRenderFunction<HTMLDivElement, LoadingOver
   props,
   ref,
 ) => {
+  const messages = useUiMessages();
   const { size = DEFAULT_SIZE, ...nativeProps } = props;
 
   return (
     // Announced by screen readers; the label can be replaced by the props
-    <Container role="status" aria-label="Loading" {...nativeProps} ref={ref}>
+    <Container role="status" aria-label={messages.loading} {...nativeProps} ref={ref}>
       <SpinnerCircle $size={toCssSize(size)} />
     </Container>
   );

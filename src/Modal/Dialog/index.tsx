@@ -1,3 +1,4 @@
+import { useUiMessages } from '../../UiMessagesProvider';
 import React from 'react';
 import BaseModal, { BaseModalProps, BaseModalOverrides } from '../BaseModal';
 import useDialogID from '../BaseModal/useDialogID';
@@ -46,6 +47,7 @@ export interface DialogProps
 }
 /** Pass a title or aria-label/aria-labelledby. Custom parts should forward native props and ref. */
 const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(function Dialog(props, ref) {
+  const messages = useUiMessages();
   const {
     children,
     title,
@@ -55,7 +57,7 @@ const Dialog = React.forwardRef<HTMLDivElement, DialogProps>(function Dialog(pro
     actions,
     size,
     showCloseButton,
-    closeButtonLabel = 'Close',
+    closeButtonLabel = messages.close,
     noPadding,
     overrides = {},
     isOpen,

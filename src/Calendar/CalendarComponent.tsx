@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import React, { useImperativeHandle } from 'react';
 
 import Body, { CalendarBodyProps } from './CalendarBody';
@@ -443,6 +444,7 @@ const CalendarComponent = React.forwardRef(
     props: CalendarProps<IsRangeValue>,
     ref: React.Ref<CalendarRef<IsRangeValue>>,
   ): React.ReactNode => {
+    const messages = useUiMessages();
     const {
       minDate: inputMinDate,
       maxDate: inputMaxDate,
@@ -466,8 +468,8 @@ const CalendarComponent = React.forwardRef(
       footer,
       overrides,
       range = false,
-      prevButtonLabel = 'Previous',
-      nextButtonLabel = 'Next',
+      prevButtonLabel = messages.previous,
+      nextButtonLabel = messages.next,
     } = props;
 
     /**

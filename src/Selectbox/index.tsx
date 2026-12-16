@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import { useFormField, FormFieldHint, type FormFieldHintProps } from '../FormField/control';
 import useOpenState, { type OpenStateProps } from '../utils/useOpenState';
 import * as React from 'react';
@@ -275,6 +276,7 @@ const Selectbox = React.forwardRef(
     props: SelectboxProps<T, Multiple>,
     ref: React.ForwardedRef<HTMLButtonElement>,
   ) => {
+    const messages = useUiMessages();
     const {
       items,
       value,
@@ -300,7 +302,7 @@ const Selectbox = React.forwardRef(
       error,
       errorText,
       hint,
-      notSetLabel = 'Not set',
+      notSetLabel = messages.notSet,
       autoFlip = true,
       positionStrategy,
       ...nativeButtonProps

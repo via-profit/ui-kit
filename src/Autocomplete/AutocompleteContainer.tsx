@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import useOpenState, { type OpenStateProps } from '../utils/useOpenState';
 import React from 'react';
 
@@ -272,6 +273,7 @@ const Autocomplete = React.forwardRef(
     props: AutocompleteProps<T, Multiple>,
     ref: React.Ref<AutocompleteRef>,
   ) => {
+    const messages = useUiMessages();
     const {
       items,
       value,
@@ -702,11 +704,11 @@ const Autocomplete = React.forwardRef(
       }
 
       return (
-        <Button iconOnly type="button" variant="plain" onClick={clear} aria-label="Clear">
+        <Button iconOnly type="button" variant="plain" onClick={clear} aria-label={messages.clear}>
           <IconClear />
         </Button>
       );
-    }, [clear, clearable, currentLoading]);
+    }, [clear, clearable, currentLoading, messages.clear]);
 
     const textFieldOnKeyDown: React.KeyboardEventHandler<HTMLInputElement> = React.useCallback(
       event => {

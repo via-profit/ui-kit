@@ -1,3 +1,4 @@
+import { useUiMessages } from '../UiMessagesProvider';
 import React from 'react';
 
 import type { ButtonProps } from '../Button';
@@ -119,6 +120,7 @@ const navigationIcons: Record<PaginationNavigationKind, React.ReactElement> = {
 };
 
 const Pagination: React.ForwardRefRenderFunction<HTMLElement, PaginationProps> = (props, ref) => {
+  const messages = useUiMessages();
   const {
     count,
     page,
@@ -136,7 +138,7 @@ const Pagination: React.ForwardRefRenderFunction<HTMLElement, PaginationProps> =
     size = 'medium',
     getItemLabel = defaultGetItemLabel,
     overrides,
-    'aria-label': ariaLabel = 'Pagination',
+    'aria-label': ariaLabel = messages.pagination,
     ...nativeProps
   } = props;
 
