@@ -1,7 +1,7 @@
 import type { Theme } from '@emotion/react';
 
 import type { UITheme } from './index';
-import createTheme from './createTheme';
+import createTheme, { createDarkTheme } from './createTheme';
 
 let defaultTheme: UITheme | null = null;
 let warnedAboutMissingProvider = false;
@@ -64,7 +64,17 @@ const warnAboutMissingProvider = () => {
  * The partial themes are merged over the default one, so the components never read missing tokens
  */
 export const resolveTheme = (theme?: Theme | null): UITheme => {
-  if (theme && (theme as UITheme).color) {
+  if (
+    theme?.color?.border &&
+    theme.color.fieldBackground &&
+    theme.color.overlay &&
+    theme.color.textDisabled &&
+    theme.color.info &&
+    theme.shape?.radius?.md &&
+    theme.motion?.normal !== undefined &&
+    theme.sizes?.control &&
+    theme.typography?.h1
+  ) {
     return theme as UITheme;
   }
 
@@ -80,7 +90,10 @@ export const resolveTheme = (theme?: Theme | null): UITheme => {
     return cached;
   }
 
-  const merged = mergeTheme(getDefaultTheme(), theme) as unknown as UITheme;
+  const base = theme.isDark
+    ? createDarkTheme({ shape: theme.shape, padding: theme.padding })
+    : createTheme({ shape: theme.shape, padding: theme.padding });
+  const merged = mergeTheme(base, theme) as unknown as UITheme;
   mergedThemes.set(theme, merged);
 
   return merged;

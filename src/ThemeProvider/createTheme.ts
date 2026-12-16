@@ -1,5 +1,5 @@
 import Color from '../Color';
-import { CreateTheme, UIThemeOverrides } from './index';
+import { CreateTheme } from './index';
 
 export const createTheme: CreateTheme = overrides => {
   const {
@@ -8,6 +8,8 @@ export const createTheme: CreateTheme = overrides => {
     zIndex,
     color,
     shape,
+    sizes,
+    motion,
     spacing,
     padding,
     typography,
@@ -16,13 +18,37 @@ export const createTheme: CreateTheme = overrides => {
     ...rest
   } = overrides || {};
 
+  const factor = shape?.radiusFactor ?? 0.3;
+  const controlPadding = padding?.control?.y ?? '0.75em';
   const theme: Omit<ReturnType<CreateTheme>, 'color'> & {
     color: Record<string, Color>;
   } = {
     ...rest,
     isDark: typeof isDark === 'boolean' ? isDark : false,
     // Empty by default: the components keep their own fonts, focus and shadows
-    typography: { ...typography },
+    typography: {
+      ...typography,
+      h1: { fontSize: '2em', fontWeight: 700, ...typography?.h1 },
+      h2: { fontSize: '1.5em', fontWeight: 500, ...typography?.h2 },
+      h3: { fontSize: '1.25em', fontWeight: 500, ...typography?.h3 },
+      h4: { fontSize: '1.1em', fontWeight: 500, ...typography?.h4 },
+      h5: { fontSize: '1em', fontWeight: 500, ...typography?.h5 },
+      h6: { fontSize: '0.9em', fontWeight: 500, ...typography?.h6 },
+      paragraph: { fontSize: '1em', fontWeight: 300, ...typography?.paragraph },
+      span: { fontSize: '1em', ...typography?.span },
+      strong: { fontSize: '1em', ...typography?.strong },
+      sectionTitle: { ...typography?.sectionTitle },
+      sectionDescription: { ...typography?.sectionDescription },
+    },
+    sizes: {
+      control: 'calc(1.2em + 2 * ' + controlPadding + ' + 2 * 0.0625em)',
+      touch: '2.75rem',
+      popup: '24rem',
+      measure: '48em',
+      measureNarrow: '28em',
+      ...sizes,
+    },
+    motion: { fast: 120, normal: 180, slow: 240, easing: 'ease-out', ...motion },
     focusRing: { ...focusRing },
     elevation: { ...elevation },
     fontSize: {
@@ -41,6 +67,14 @@ export const createTheme: CreateTheme = overrides => {
     shape: {
       radiusFactor: 0.3,
       ...shape,
+      radius: {
+        sm: factor + 'em',
+        md: factor * 2 + 'em',
+        lg: factor * 3 + 'em',
+        xl: factor * 4 + 'em',
+        full: '9999px',
+        ...shape?.radius,
+      },
     },
     spacing: {
       xs: '0.25em',
@@ -68,6 +102,8 @@ export const createTheme: CreateTheme = overrides => {
     accentPrimaryContrast: '#e0f2ea',
     accentSecondary: '#0b1643',
     accentSecondaryContrast: '#FFFFFF',
+    info: '#1265b0',
+    infoContrast: '#ffffff',
     error: '#ff2b2b',
     surface: '#fff',
     errorContrast: '#ffffff',
@@ -95,6 +131,13 @@ export const createTheme: CreateTheme = overrides => {
     }
   });
 
+  const c = theme.color;
+  c.border ??= isDark ? c.textPrimary.darken(100) : c.textPrimary.lighten(150);
+  c.borderStrong ??= c.textPrimary.alpha(0.55);
+  c.fieldBackground ??= c.textFieldBackground ?? c.surface;
+  c.textDisabled ??= c.textPrimary.alpha(0.4);
+  c.overlay ??= (isDark ? c.backgroundPrimary : c.textPrimary).darken(30).alpha(0.8);
+
   return theme as ReturnType<CreateTheme>;
 };
 
@@ -108,6 +151,8 @@ const DARK_COLORS = {
   surface: '#262c36',
   textPrimary: '#d8dce3',
   textSecondary: '#8b93a1',
+  info: '#85c9ff',
+  infoContrast: '#062a30',
   accentPrimary: '#22c7d6',
   accentPrimaryContrast: '#062a30',
 };

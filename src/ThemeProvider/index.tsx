@@ -18,6 +18,8 @@ export type UITheme = Required<
     | 'fontSize'
     | 'zIndex'
     | 'shape'
+    | 'sizes'
+    | 'motion'
     | 'color'
     | 'spacing'
     | 'padding'
@@ -33,12 +35,23 @@ export type UITheme = Required<
   readonly fontSize: Record<keyof UIThemeOverrideFontSize, number>;
   readonly zIndex: Required<UIThemeOverrideZIndex>;
   readonly color: Record<keyof UIThemeOverrideColor, Color>;
-  readonly shape: Required<UIThemeOverrideShape>;
+  readonly shape: Required<Omit<UIThemeOverrideShape, 'radius'>> & {
+    readonly radius: Required<UIThemeOverrideRadius>;
+  };
+  readonly sizes: Required<UIThemeOverrideSizes>;
+  readonly motion: Required<UIThemeOverrideMotion>;
   readonly spacing: Required<UIThemeOverrideSpacing>;
   readonly padding: Record<ThemePadding, Required<UIThemeOverridePaddingValue>>;
 };
 
 export interface UIThemeOverrideColor {
+  readonly border?: string;
+  readonly borderStrong?: string;
+  readonly fieldBackground?: string;
+  readonly overlay?: string;
+  readonly textDisabled?: string;
+  readonly info?: string;
+  readonly infoContrast?: string;
   readonly backgroundPrimary?: string;
   readonly backgroundSecondary?: string;
   readonly surface?: string;
@@ -61,6 +74,17 @@ export interface UIThemeOverrideColor {
  * apply `theme.typography.fontFamily` to the `body` of your application
  */
 export interface UIThemeOverrideTypography {
+  readonly h1?: ThemeTextStyle;
+  readonly h2?: ThemeTextStyle;
+  readonly h3?: ThemeTextStyle;
+  readonly h4?: ThemeTextStyle;
+  readonly h5?: ThemeTextStyle;
+  readonly h6?: ThemeTextStyle;
+  readonly paragraph?: ThemeTextStyle;
+  readonly span?: ThemeTextStyle;
+  readonly strong?: ThemeTextStyle;
+  readonly sectionTitle?: ThemeTextStyle;
+  readonly sectionDescription?: ThemeTextStyle;
   readonly fontFamily?: string;
 }
 
@@ -118,10 +142,34 @@ export interface UIThemeOverrideZIndex {
   readonly modal?: number;
 }
 
+export type ThemeTextStyle = Pick<React.CSSProperties, 'fontSize' | 'fontWeight' | 'lineHeight'>;
+export interface UIThemeOverrideSizes {
+  readonly control?: string;
+  readonly touch?: string;
+  readonly popup?: string;
+  readonly measure?: string;
+  readonly measureNarrow?: string;
+}
+/** Durations in milliseconds. */
+export interface UIThemeOverrideMotion {
+  readonly fast?: number;
+  readonly normal?: number;
+  readonly slow?: number;
+  readonly easing?: string;
+}
+export interface UIThemeOverrideRadius {
+  readonly sm?: string;
+  readonly md?: string;
+  readonly lg?: string;
+  readonly xl?: string;
+  readonly full?: string;
+}
 export interface UIThemeOverrideShape {
+  readonly radius?: UIThemeOverrideRadius;
   /**
    * The base corner radius in `em`: `0` — square corners, `1` — fully rounded.
    * The components multiply it for the larger surfaces, so any number works, not only the tenths
+   * @deprecated Set shape.radius instead. The factor still supplies missing radii.
    */
   readonly radiusFactor?: number;
 }
@@ -187,7 +235,11 @@ export interface UIThemeOverrideFontSize {
   readonly large?: number;
 }
 
+/** When migrating an augmented theme, move extra sizes to UIThemeOverrideSizes
+ * and extra radii to UIThemeOverrideRadius. Remove duplicate declarations of built-in tokens. */
 export interface UIThemeOverrides {
+  readonly sizes?: UIThemeOverrideSizes;
+  readonly motion?: UIThemeOverrideMotion;
   /**
    * **Default:** `false`
    */
