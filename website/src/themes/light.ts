@@ -35,8 +35,15 @@ const light: SiteThemeOverrides = {
     // The knob of the switch
     control: '0 0 0 0.5px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.2)',
   },
+  sizes: {
+    touch: '2.75rem',
+    popup: '24rem',
+    measure: '48em',
+    measureNarrow: '28em',
+  },
+  motion: { fast: 120, normal: 180, slow: 240, easing: 'ease-out' },
   shape: {
-    radiusFactor: 0.3,
+    radius: { sm: '0.3em', md: '0.6em', lg: '0.9em', xl: '1.2em', full: '9999px' },
   },
   spacing: {
     xs: '0.25em',
@@ -54,6 +61,9 @@ const light: SiteThemeOverrides = {
     backgroundPrimary: '#fafafa',
     backgroundSecondary: '#0e1200',
     surface: '#fff',
+    border: '#ebebeb',
+    info: '#1265b0',
+    infoContrast: '#ffffff',
     textPrimary: '#0b1643',
     textSecondary: '#525252',
     accentPrimary: '#009900',
@@ -70,7 +80,6 @@ const light: SiteThemeOverrides = {
   siteColor: {
     mainSidebar: '#181d2a',
     mainSidebarContrast: '#ffffff',
-    border: '#ebebeb',
     codeBackground: '#f7f9fb',
   },
 };

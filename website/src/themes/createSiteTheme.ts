@@ -10,11 +10,6 @@ export interface SiteColors {
   readonly mainSidebarContrast: string;
 
   /**
-   * Borders and dividers of the site layout
-   */
-  readonly border: string;
-
-  /**
    * Background of the code blocks and editors
    */
   readonly codeBackground: string;

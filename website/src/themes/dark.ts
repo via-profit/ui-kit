@@ -13,6 +13,9 @@ const dark: SiteThemeOverrides = {
     backgroundPrimary: '#15181e',
     backgroundSecondary: '#2d3440',
     surface: '#262c36',
+    border: '#2e3440',
+    info: '#85c9ff',
+    infoContrast: '#062a30',
     textPrimary: '#d8dce3',
     textSecondary: '#8b93a1',
     accentPrimary: '#22c7d6',
@@ -29,7 +32,6 @@ const dark: SiteThemeOverrides = {
   siteColor: {
     mainSidebar: '#15181e',
     mainSidebarContrast: '#c3c8d1',
-    border: '#2e3440',
     codeBackground: '#111419',
   },
 };
