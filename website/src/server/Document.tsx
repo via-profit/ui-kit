@@ -9,14 +9,14 @@ const descriptions: Record<Locale, string> = {
 };
 
 interface Props {
-  readonly children: React.ReactNode;
+  readonly appMarkup: string;
   readonly locale: Locale;
   readonly theme: ThemeName;
   readonly title: string;
   readonly scripts: readonly string[];
 }
 
-const Document: React.FC<Props> = ({ children, locale, theme, title, scripts }) => (
+const Document: React.FC<Props> = ({ appMarkup, locale, theme, title, scripts }) => (
   <html lang={locale}>
     <head>
       <meta charSet="utf-8" />
@@ -27,9 +27,7 @@ const Document: React.FC<Props> = ({ children, locale, theme, title, scripts }) 
       <title>{title}</title>
     </head>
     <body>
-      <div id="app" data-theme={theme}>
-        {children}
-      </div>
+      <div id="app" data-theme={theme} dangerouslySetInnerHTML={{ __html: appMarkup }} />
       {scripts.map(src => (
         <script key={src} src={src} defer />
       ))}

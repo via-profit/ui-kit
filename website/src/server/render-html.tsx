@@ -1,5 +1,5 @@
 import React from 'react';
-import { renderToString } from 'react-dom/server';
+import { renderToString, renderToStaticMarkup } from 'react-dom/server';
 import { createStaticHandler, createStaticRouter, StaticRouterProvider } from 'react-router-dom';
 import createCache from '@emotion/cache';
 import createEmotionServer from '@emotion/server/create-instance';
@@ -36,12 +36,15 @@ export const renderHtml = async (
   const title = formatPageTitle(context.matches.at(-1)?.route.handle as string | undefined);
   const cssCache = createCache({ key: 'app' });
   const { extractCriticalToChunks, constructStyleTagsFromChunks } = createEmotionServer(cssCache);
-  const markup = renderToString(
-    <Document locale={locale} theme={theme} title={title} scripts={scripts}>
-      <Application cssCache={cssCache} locale={locale} theme={theme}>
-        <StaticRouterProvider router={router} context={context} />
-      </Application>
-    </Document>,
+  // Hydration starts at Application. Keep the same root for useId on the server
+  // so the labels, descriptions and portal controls keep their IDs after interaction.
+  const appMarkup = renderToString(
+    <Application cssCache={cssCache} locale={locale} theme={theme}>
+      <StaticRouterProvider router={router} context={context} />
+    </Application>,
+  );
+  const markup = renderToStaticMarkup(
+    <Document locale={locale} theme={theme} title={title} scripts={scripts} appMarkup={appMarkup} />,
   );
   const styles = constructStyleTagsFromChunks(extractCriticalToChunks(markup));
 
