@@ -21,6 +21,10 @@ export interface MenuProps<T, Multiple extends boolean | undefined = undefined> 
   /**
    * List of items
    */
+  readonly mode?: 'selection' | 'actions';
+  readonly listId?: string;
+  readonly label?: string;
+  readonly isDisabled?: (item: T) => boolean;
   readonly items: readonly T[];
 
   /**
@@ -395,7 +399,14 @@ const MenuContainer = React.forwardRef(
       maxWidth,
       maxHeight,
       isSeparator,
+      isDisabled,
+      mode = 'selection',
+      listId,
+      label,
     } = props;
+    const generatedId = React.useId();
+    const menuId = listId ?? generatedId;
+    const actions = mode === 'actions';
 
     const overridesMap = React.useMemo(
       () => ({
@@ -411,8 +422,9 @@ const MenuContainer = React.forwardRef(
       (index: number) =>
         index >= 0 &&
         index < items.length &&
+        !isDisabled?.(items[index]) &&
         !(typeof isSeparator === 'function' && isSeparator(items[index])),
-      [items, isSeparator],
+      [items, isSeparator, isDisabled],
     );
 
     /**
@@ -510,12 +522,19 @@ const MenuContainer = React.forwardRef(
     const scrollToFirstSelected = React.useCallback(() => {
       // Computed from the props, the context state may not be updated yet
       const indexes = getSelectedIndexes();
+      if (actions) {
+        const first = findOption(0, 1);
+        dispatch(actionSetmenuState({ markedIndex: first }));
+        scrollToIndex(first);
+
+        return;
+      }
       if (indexes.length === 0) return;
 
       const firstSelectedIndex = Math.min(...indexes);
       dispatch(actionSetmenuState({ markedIndex: firstSelectedIndex }));
       scrollToIndex(firstSelectedIndex);
-    }, [dispatch, getSelectedIndexes, scrollToIndex]);
+    }, [dispatch, getSelectedIndexes, scrollToIndex, actions, findOption]);
 
     const selectItem = React.useCallback(
       (index: number) => {
@@ -620,7 +639,13 @@ const MenuContainer = React.forwardRef(
     // Обработчик клавиатуры
     const listKeydownEvent = React.useCallback(
       (event: React.KeyboardEvent<HTMLElement>) => {
-        switch (event.code) {
+        switch (event.code || event.key) {
+          case 'Space':
+          case ' ':
+            if (!actions) break;
+            event.preventDefault();
+            selectItem(markedIndex);
+            break;
           case 'Enter':
           case 'NumpadEnter':
             event.preventDefault();
@@ -651,6 +676,7 @@ const MenuContainer = React.forwardRef(
 
           case 'Escape':
             event.preventDefault();
+            event.stopPropagation();
             onRequestClose(event);
             break;
 
@@ -667,6 +693,7 @@ const MenuContainer = React.forwardRef(
       },
       [
         markedIndex,
+        actions,
         items.length,
         selectItem,
         highlightPrevItem,
@@ -830,7 +857,7 @@ const MenuContainer = React.forwardRef(
       () =>
         items.map((item, index) =>
           // the separator stays among the children: the index of the child is the index of the item
-          !isOption(index) ? (
+          isSeparator?.(item) ? (
             // The separator is a positional delimiter of the list: the index is its identity
             // eslint-disable-next-line react/no-array-index-key
             <SeparatorComponent key={index} />
@@ -839,6 +866,7 @@ const MenuContainer = React.forwardRef(
               { item, index },
               {
                 key: index,
+                ...(actions ? { id: menuId + '-' + index, role: 'menuitem' } : {}),
                 onMouseEnter: itemMouseEnterHandler(index),
                 // mouseenter is skipped during the keyboard navigation, so the item under a moving
                 // pointer is highlighted by mousemove
@@ -853,7 +881,9 @@ const MenuContainer = React.forwardRef(
         ),
       [
         items,
-        isOption,
+        isSeparator,
+        actions,
+        menuId,
         SeparatorComponent,
         children,
         selectedIndexes,
@@ -907,7 +937,12 @@ const MenuContainer = React.forwardRef(
             onMouseMoveCapture={listMouseMoveHandler}
             onFocus={listFocusHandler}
             onBlur={listBlurHandler}
-            role="listbox"
+            role={actions ? 'menu' : 'listbox'}
+            id={menuId}
+            aria-label={label}
+            aria-activedescendant={
+              actions && markedIndex >= 0 ? menuId + '-' + markedIndex : undefined
+            }
             aria-multiselectable={multiple || undefined}
           >
             {renderedChildren}

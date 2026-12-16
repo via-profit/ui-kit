@@ -98,8 +98,8 @@ export const MenuItem = React.forwardRef((props: MenuItemProps, ref: React.Ref<H
       onMouseLeave={onMouseLeave}
       onMouseEnter={onMouseEnter}
       onClick={onClick}
-      role="option"
-      aria-selected={selected}
+      role={nativeProps.role ?? 'option'}
+      aria-selected={nativeProps.role === 'menuitem' ? undefined : selected}
       selected={selected}
       hovered={hovered}
     >
