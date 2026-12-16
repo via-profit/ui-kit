@@ -2,8 +2,34 @@
 
 ## Содержание
 
+- [Изменения после 0.15](#изменения-после-015)
 - [0.14 → 0.15](#014--015)
 - [0.13 → 0.14](#013--014)
+
+## Изменения после 0.15
+
+- `Selectbox` и `Autocomplete` продолжают вызывать `onRequestOpen` и `onRequestClose`. Для перехода замените оба обработчика на `onOpenChange={setOpen}`. Если не передавать `isOpen`, список управляет собой. Такой же режим есть у `DatePicker`.
+- При расширении темы через `declare module` удалите дубли новых встроенных полей. Дополнительные размеры объявляйте в `UIThemeOverrideSizes`, радиусы в `UIThemeOverrideRadius`. В типах вида `Required<UIThemeOverrides>` укажите хотя бы `sizes: {}` и `motion: {}`. Для обычного `createTheme` они необязательны.
+- В `Selectbox` используйте тип `SelectboxMenuProps`. Старое имя `SelectbosMenuProps` сохранено. Компоненты для `overrides` и их типы можно импортировать из точки входа соответствующего компонента. Сохраняйте `ref` и передавайте исходные свойства в переопределённый элемент.
+
+### Диалоги и панели
+
+```tsx
+import { Dialog, Drawer } from '@via-profit/ui-kit/Modal';
+
+<>
+<Dialog isOpen={open} onRequestClose={close} title="Редактирование"
+  subtitle="Профиль клиента" actions={<Button onClick={save}>Сохранить</Button>}>
+  <TextField label="Имя" hint="Как обращаться к клиенту" />
+</Dialog>
+
+<Drawer anchor="right" size="large" isOpen={open} onRequestClose={close}>
+  {content}
+</Drawer>
+</>
+```
+
+Диалог с одними `children` сохраняет прежнюю разметку. Добавьте `title`, `subtitle`, `icon`, `footer` или `actions`, чтобы включить структуру. Кнопку закрытия можно скрыть через `showCloseButton={false}`. Если заголовка нет, задайте `aria-label` или `aria-labelledby`. У обоих компонентов есть размеры `small`, `medium`, `large` и `full`. У боковой панели `anchor` передаётся и в переопределённые части.
 
 ## 0.14 → 0.15
 

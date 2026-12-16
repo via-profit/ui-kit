@@ -53,7 +53,7 @@ export default Example;
 
 ## Цвета
 
-Свойство `color` принимает одно из значений `default`, `primary`, `secondary` либо любой цвет CSS: **hex**, **rgb(a)** или название цвета, например `lightpink`.
+Свойство `color` принимает одно из значений `default`, `primary`, `secondary`, `error`, `warning`, `success`, `info`, `muted` либо любой цвет CSS: **hex**, **rgb(a)** или название цвета, например `lightpink`.
 
 - **`default`** — нейтральная кнопка цвета поверхности (`theme.color.surface`) (по умолчанию)
 - **`primary`** — основной цвет акцента темы
@@ -167,9 +167,19 @@ export default Example;
 - По умолчанию: `'standard'`
 - Обязательное: нет
 
+### `loading`, `loadingText` и `fullWidth`
+
+При `loading={true}` кнопка блокирует повторные нажатия и получает `aria-busy`. Исходное содержимое сохраняет ширину кнопки. Для короткой подписи на время загрузки передайте `loadingText`. Свойство `fullWidth` растягивает кнопку по ширине контейнера.
+
+```tsx
+<Button type="submit" fullWidth loading={saving} loadingText="Сохраняем…">
+  Сохранить изменения
+</Button>
+```
+
 ### `color`
 Цвет кнопки. Подробнее в разделе [Цвета](#цвета).
-- Тип: `'default' | 'primary' | 'secondary' | string`
+- Тип: `'default' | 'primary' | 'secondary' | 'error' | 'warning' | 'success' | 'info' | 'muted' | string`
 - По умолчанию: `'default'`
 - Обязательное: нет
 

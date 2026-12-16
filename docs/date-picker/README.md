@@ -129,6 +129,12 @@ parseInputByTemplate('31.02.2003', 'dd.mm.yyyy'); // null — такой дат�
 
 Помимо перечисленных ниже, `<DatePicker>` принимает свойства [текстового поля](../text-field/README.md#свойства) (кроме `value`, `onChange` и `overrides`) и свойства [календаря](../calendar/README.md#свойства): `minDate`, `maxDate`, `locale`, `weekStartDay`, `weekDayLabelFormat`, `displayLeadingZero`, `markToday`, `badges`, `heading`, `subheading`, `todayButtonLabel`, `resetButtonLabel`, `view`, `views`, `footer`.
 
+### `isOpen`, `defaultOpen` и `onOpenChange`
+
+По умолчанию компонент сам открывает и закрывает календарь. Чтобы открыть его при первом показе, передайте `defaultOpen`. Для управления из родителя передайте `isOpen={open}` и `onOpenChange={setOpen}`.
+
+Обработчик `onOpenChange(next: boolean)` получает запрос от пользователя. При переданном `isOpen` календарь изменится только после обновления этого свойства. Внешнее изменение `isOpen` не вызывает обработчик повторно. Выбранное значение управляется отдельно.
+
 ### `value`
 Выбранная дата. Это управляемый режим: передавайте `value` вместе с `onChange`.
 - Тип: `Date | null`

@@ -98,8 +98,26 @@ const theme = createTheme({
 | `success` | успешное действие | `#0ca400` |
 | `successContrast` | текст на цвете успеха | `#ffffff` |
 
+### Токены компонентов
+
+```tsx
+const theme = createTheme({
+  color: { border: '#cbd5e1', fieldBackground: '#fff', muted: '#64748b' },
+  shape: { radius: { sm: '4px', md: '8px', lg: '12px' } },
+  sizes: { control: '2.75rem', popup: '22rem' },
+  typography: { h2: { fontWeight: 600 }, sectionTitle: { fontSize: '1.1em' } },
+  motion: { fast: 100, normal: 160, slow: 240, easing: 'ease-out' },
+});
+```
+
+- Цвета рамок задают `border` и `borderStrong`, подложку окна — `overlay`, фон поля — `fieldBackground`, недоступный текст — `textDisabled`.
+- Роли `error`, `warning`, `success`, `info` и `muted` принимают свой контрастный цвет с суффиксом `Contrast`. По умолчанию `muted` совпадает с `textSecondary`.
+- Радиусы `sm`, `md`, `lg`, `xl`, `full` и размеры `control`, `touch`, `popup`, `measure`, `measureNarrow` принимают длины CSS.
+- В `typography` можно менять `fontSize`, `fontWeight` и `lineHeight` отдельно для `h1`–`h6`, `paragraph`, `span`, `strong`, `sectionTitle` и `sectionDescription`.
+- Длительности `motion` задаются в миллисекундах. Стили переходов учитывают `prefers-reduced-motion`.
+
 ### `shape.radiusFactor`
-Множитель скругления углов в `em`: компоненты умножают его на свой коэффициент, например поле ввода — на 2.
+Устаревший множитель. Он задаёт скругления в `em` для пропущенных ступеней `shape.radius`.
 - Тип: `0 | 0.1 | 0.2 | … | 0.9 | 1`
 - По умолчанию: `0.3`
 
@@ -267,7 +285,7 @@ import styled from '@emotion/styled';
 const Card = styled.div`
   background-color: ${({ theme }) => theme.color.surface.toString()};
   border: 1px solid ${({ theme }) => theme.color.accentPrimary.alpha(0.4).toString()};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-radius: ${({ theme }) => theme.shape.radius.md};
 `;
 ```
 

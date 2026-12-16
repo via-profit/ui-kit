@@ -13,7 +13,7 @@
 
 Компонент `<Selectbox>` — кнопка, по нажатию на которую открывается список вариантов [`<Menu>`](../menu/README.md). В отличие от [`<Autocomplete>`](../autocomplete/README.md) в нём нельзя вводить текст: пользователь только выбирает из списка.
 
-Открытием списка управляет родитель: передайте `isOpen` и меняйте его в `onRequestOpen` и `onRequestClose`. На кнопке отображается результат `selectedItemToString`, а если ничего не выбрано — `notSetLabel`.
+Список работает без дополнительных обработчиков. Для внешнего управления передайте `isOpen` и `onOpenChange`. На кнопке отображается результат `selectedItemToString`, а если ничего не выбрано — `notSetLabel`.
 
 _Пример использования:_
 
@@ -37,8 +37,7 @@ const Example: React.FC = () => {
       value={value}
       items={countries}
       isOpen={isOpen}
-      onRequestOpen={() => setIsOpen(true)}
-      onRequestClose={() => setIsOpen(false)}
+      onOpenChange={setIsOpen}
       onChange={item => setValue(item)}
       getOptionSelected={({ item, value }) => item.code === value.code}
       selectedItemToString={item => item.name}
@@ -80,8 +79,7 @@ import Badge from '@via-profit/ui-kit/Badge';
   value={value}
   items={countries}
   isOpen={isOpen}
-  onRequestOpen={() => setIsOpen(true)}
-  onRequestClose={() => setIsOpen(false)}
+  onOpenChange={setIsOpen}
   onChange={items => setValue(items)}
   getOptionSelected={({ item, value }) => item.code === value.code}
   selectedItemToString={items => items.map(item => item.name).join(', ')}
@@ -196,19 +194,23 @@ const Example: React.FC = () => <Selectbox overrides={overrides} {...props} />;
 - Тип: `(data: { item: T; index: number }, itemProps: MenuItemProps) => React.ReactNode`
 - Обязательное: **да**
 
-### `isOpen`
-Если `true`, список открыт.
-- Тип: `boolean`
-- По умолчанию: `false`
-- Обязательное: нет, но без него список не откроется
+### `isOpen`, `defaultOpen` и `onOpenChange`
+
+По умолчанию компонент сам открывает и закрывает список. Чтобы открыть его при первом показе, передайте `defaultOpen`. Для управления из родителя передайте `isOpen={open}` и `onOpenChange={setOpen}`.
+
+Обработчик `onOpenChange(next: boolean)` получает запрос от пользователя. При переданном `isOpen` список изменится только после обновления этого свойства. Внешнее изменение `isOpen` не вызывает обработчик повторно. Выбранное значение управляется отдельно.
 
 ### `onRequestOpen`
+Устаревший обработчик. Для нового кода используйте `onOpenChange`.
+
 Вызывается, когда список нужно открыть: при нажатии на кнопку или клавиш-стрелок.
 - Тип: `(event: React.SyntheticEvent) => void`
 - По умолчанию: `undefined`
 - Обязательное: нет
 
 ### `onRequestClose`
+Устаревший обработчик. Для нового кода используйте `onOpenChange`.
+
 Вызывается, когда список нужно закрыть: при повторном нажатии на кнопку, клике мимо, выборе элемента (без `multiple`), клавишах <kbd>Esc</kbd> и <kbd>Tab</kbd>.
 - Тип: `(event?: KeyboardEvent | MouseEvent) => void`
 - По умолчанию: `undefined`

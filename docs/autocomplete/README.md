@@ -17,7 +17,7 @@
 
 Компонент `<Autocomplete>` — текстовое поле [`<TextField>`](../text-field/README.md) с выпадающим списком [`<Menu>`](../menu/README.md). По мере ввода список фильтруется, а выбранный элемент подставляется в поле.
 
-Открытием списка управляет родитель: передайте `isOpen` и меняйте его в `onRequestOpen` и `onRequestClose`. Без этого список не откроется.
+Список работает без дополнительных обработчиков. Для внешнего управления передайте `isOpen` и `onOpenChange`.
 
 Функция `selectedItemToString` превращает выбранный элемент в текст поля, а `children` отрисовывает элементы списка. `children` получает также `inputValue` — введённый текст, его удобно подсвечивать компонентом [`<Highlighted>`](../highlighted/README.md).
 
@@ -44,8 +44,7 @@ const Example: React.FC = () => {
       items={countries}
       isOpen={isOpen}
       openOnFocus={false}
-      onRequestOpen={() => setIsOpen(true)}
-      onRequestClose={() => setIsOpen(false)}
+      onOpenChange={setIsOpen}
       onChange={item => setValue(item)}
       selectedItemToString={item => item.name}
       filterItems={(items, { query }) =>
@@ -131,8 +130,7 @@ const Example: React.FC = () => {
       items={items}
       isLoading={isLoading}
       isOpen={isOpen}
-      onRequestOpen={() => setIsOpen(true)}
-      onRequestClose={() => setIsOpen(false)}
+      onOpenChange={setIsOpen}
       onChange={item => setValue(item)}
       onInputChange={handleInputChange}
       selectedItemToString={item => item.name}
@@ -224,8 +222,7 @@ const Example: React.FC = () => {
         }}
         items={items}
         isOpen={isOpen}
-        onRequestOpen={() => setIsOpen(items.length > 0)}
-        onRequestClose={() => setIsOpen(false)}
+        onOpenChange={next => setIsOpen(next && items.length > 0)}
         onChange={item => {
           if (item) {
             setName(item.name);
@@ -314,8 +311,7 @@ const Example: React.FC = () => {
       value={value}
       items={items}
       isOpen={isOpen}
-      onRequestOpen={() => setIsOpen(true)}
-      onRequestClose={() => setIsOpen(false)}
+      onOpenChange={setIsOpen}
       onChange={handleChange}
       getOptionSelected={({ item, value }) => item.code === value.code}
       selectedItemToString={item => item.name}
@@ -429,19 +425,23 @@ autocompleteRef.current?.clear();
 - Тип: `(data: { item: T; index: number; inputValue: string }, itemProps: MenuItemProps) => React.ReactNode`
 - Обязательное: **да**
 
-### `isOpen`
-Если `true`, список открыт. Подробнее в разделе [Описание](#описание).
-- Тип: `boolean`
-- По умолчанию: `false`
-- Обязательное: нет, но без него список не откроется
+### `isOpen`, `defaultOpen` и `onOpenChange`
+
+По умолчанию компонент сам открывает и закрывает список. Чтобы открыть его при первом показе, передайте `defaultOpen`. Для управления из родителя передайте `isOpen={open}` и `onOpenChange={setOpen}`.
+
+Обработчик `onOpenChange(next: boolean)` получает запрос от пользователя. При переданном `isOpen` список изменится только после обновления этого свойства. Внешнее изменение `isOpen` не вызывает обработчик повторно. Выбранное значение управляется отдельно.
 
 ### `onRequestOpen`
+Устаревший обработчик. Для нового кода используйте `onOpenChange`.
+
 Вызывается, когда список нужно открыть.
 - Тип: `(event: React.SyntheticEvent) => void`
 - По умолчанию: `undefined`
 - Обязательное: нет
 
 ### `onRequestClose`
+Устаревший обработчик. Для нового кода используйте `onOpenChange`.
+
 Вызывается, когда список нужно закрыть.
 - Тип: `(event?: KeyboardEvent | MouseEvent) => void`
 - По умолчанию: `undefined`
