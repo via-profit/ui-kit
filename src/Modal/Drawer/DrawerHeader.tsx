@@ -1,3 +1,4 @@
+import type { DrawerSize } from './index';
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
 
@@ -12,6 +13,9 @@ export type DrawerHeaderProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'titl
    */
 
   readonly header?: React.ReactNode;
+  readonly toolbar?: React.ReactNode;
+  readonly size?: DrawerSize;
+  readonly anchor?: import('./DrawerInner').AnchorVariant;
 
   /**
    * Display close button in the header
@@ -81,6 +85,9 @@ const DrawerHeader: React.ForwardRefRenderFunction<HTMLDivElement, DrawerHeaderP
 ) => {
   const {
     header,
+    anchor: _anchor,
+    size: _size,
+    toolbar: _toolbar,
     children,
     showCloseButton,
     closeButtonLabel = 'Close',

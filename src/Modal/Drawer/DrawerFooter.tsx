@@ -1,3 +1,4 @@
+import type { DrawerSize } from './index';
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
 import { AnchorVariant } from './DrawerInner';
@@ -11,6 +12,7 @@ export type DrawerFooterProps = React.HTMLAttributes<HTMLDivElement> & {
    * **Default:** `bottom`
    */
   readonly anchor: AnchorVariant;
+  readonly size?: DrawerSize;
 };
 
 const StyledDrawerFooter = styled.div`
@@ -25,7 +27,7 @@ const DrawerFooter: React.ForwardRefRenderFunction<HTMLDivElement, DrawerFooterP
   props,
   ref,
 ) => {
-  const { children, ...nativeProps } = props;
+  const { children, size: _size, anchor: _anchor, ...nativeProps } = props;
 
   return (
     <StyledDrawerFooter {...nativeProps} ref={ref}>

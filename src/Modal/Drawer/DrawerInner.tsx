@@ -1,3 +1,4 @@
+import type { DrawerSize } from './index';
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
 import { motionStyles } from '../../ThemeProvider/tokens';
@@ -22,6 +23,7 @@ export type DrawerInnerProps = ModalInnerProps &
      * **Default:** `bottom`
      */
     readonly anchor: AnchorVariant;
+    readonly size?: DrawerSize;
 
     /**
      * Close the drawer by a swipe towards its edge\
@@ -109,135 +111,49 @@ const DrawerHandle = styled.div<{ $anchor: AnchorVariant }>`
   }}
 `;
 
-const StyledDrawerBottomInner = styled(ModalInner)`
+const Element = styled(ModalInner)<{ $side: AnchorVariant; $size?: DrawerSize }>`
   ${motionStyles}
-  position: fixed;
+  position:fixed;
   margin: 0;
-  left: 0;
-  right: 0;
-  bottom: -100%;
-  max-height: 90%;
-  opacity: 0;
   display: flex;
   flex-direction: column;
-  z-index: ${({ theme }) => theme.zIndex.modal};
-  background-color: ${({ theme }) => theme.color.surface.toString()};
-  /* Only the corners facing the page are rounded: the others touch the edge of the window */
-  border-radius: 0;
-  border-top-left-radius: ${({ theme }) => theme.shape.radius.md};
-  border-top-right-radius: ${({ theme }) => theme.shape.radius.md};
-  transition:
-    opacity var(--ui-fast) var(--ui-easing),
-    bottom var(--ui-slow) var(--ui-easing);
-  ${({ isOpen }) =>
-    isOpen &&
-    css`
-      opacity: 1;
-      bottom: 0;
-      transition:
-        opacity var(--ui-fast) var(--ui-easing),
-        bottom var(--ui-slow) var(--ui-easing);
-    `}
-`;
+  box-sizing: border-box;
+  opacity: ${({ isOpen }) => (isOpen ? 1 : 0)};
+  ${({ theme, isOpen, $side, $size }) => {
+    const vertical = $side === 'top' || $side === 'bottom';
+    const r = theme.shape.radius.md;
+    const radius = {
+      top: ['0', '0', r, r],
+      bottom: [r, r, '0', '0'],
+      left: ['0', r, r, '0'],
+      right: [r, '0', '0', r],
+    }[$side].join(' ');
+    const extent =
+      $size &&
+      {
+        small: theme.sizes.popup,
+        medium: theme.sizes.measureNarrow,
+        large: theme.sizes.measure,
+        full: '100%',
+      }[$size];
+    const max = $size === 'full' ? '100%' : '90%';
 
-const StyledDrawerTopInner = styled(ModalInner)`
-  ${motionStyles}
-  position: fixed;
-  margin: 0;
-  left: 0;
-  right: 0;
-  top: -100%;
-  opacity: 0;
-  max-height: 90%;
-  display: flex;
-  flex-direction: column;
-  z-index: ${({ theme }) => theme.zIndex.modal};
-  background-color: ${({ theme }) => theme.color.surface.toString()};
-  /* Only the corners facing the page are rounded: the others touch the edge of the window */
-  border-radius: 0;
-  border-bottom-left-radius: ${({ theme }) => theme.shape.radius.md};
-  border-bottom-right-radius: ${({ theme }) => theme.shape.radius.md};
-  transition:
-    top var(--ui-slow) var(--ui-easing),
-    opacity var(--ui-fast) var(--ui-easing);
-  ${({ isOpen }) =>
-    isOpen &&
-    css`
-      opacity: 1;
-      top: 0;
+    return {
+      ...(vertical
+        ? { left: 0, right: 0, maxHeight: max, height: extent }
+        : { top: 0, bottom: 0, maxWidth: max, width: extent }),
+      [$side]: isOpen ? 0 : '-100%',
+      borderRadius: radius,
       transition:
-        top var(--ui-slow) var(--ui-easing),
-        opacity var(--ui-fast) var(--ui-easing);
-    `}
+        'opacity var(--ui-fast) var(--ui-easing), ' + $side + ' var(--ui-slow) var(--ui-easing)',
+    };
+  }}
 `;
-
-const StyledDrawerRightInner = styled(ModalInner)`
-  ${motionStyles}
-  position: fixed;
-  margin: 0;
-  right: -100%;
-  top: 0;
-  bottom: 0;
-  opacity: 0;
-  max-width: 90%;
-  display: flex;
-  flex-direction: column;
-  z-index: ${({ theme }) => theme.zIndex.modal};
-  background-color: ${({ theme }) => theme.color.surface.toString()};
-  /* Only the corners facing the page are rounded: the others touch the edge of the window */
-  border-radius: 0;
-  border-top-left-radius: ${({ theme }) => theme.shape.radius.md};
-  border-bottom-left-radius: ${({ theme }) => theme.shape.radius.md};
-  transition:
-    right var(--ui-slow) var(--ui-easing),
-    opacity var(--ui-fast) var(--ui-easing);
-  ${({ isOpen }) =>
-    isOpen &&
-    css`
-      opacity: 1;
-      right: 0;
-      transition:
-        right var(--ui-slow) var(--ui-easing),
-        opacity var(--ui-fast) var(--ui-easing);
-    `}
-`;
-
-const StyledDrawerLeftInner = styled(ModalInner)`
-  ${motionStyles}
-  position: fixed;
-  margin: 0;
-  left: -100%;
-  top: 0;
-  bottom: 0;
-  opacity: 0;
-  max-width: 90%;
-  display: flex;
-  flex-direction: column;
-  z-index: ${({ theme }) => theme.zIndex.modal};
-  background-color: ${({ theme }) => theme.color.surface.toString()};
-  /* Only the corners facing the page are rounded: the others touch the edge of the window */
-  border-radius: 0;
-  border-top-right-radius: ${({ theme }) => theme.shape.radius.md};
-  border-bottom-right-radius: ${({ theme }) => theme.shape.radius.md};
-  transition:
-    left var(--ui-slow) var(--ui-easing),
-    opacity var(--ui-fast) var(--ui-easing);
-  ${({ isOpen }) =>
-    isOpen &&
-    css`
-      opacity: 1;
-      left: 0;
-      transition:
-        left var(--ui-slow) var(--ui-easing),
-        opacity var(--ui-fast) var(--ui-easing);
-    `}
-`;
-
 const DrawerInner: React.ForwardRefRenderFunction<HTMLDivElement, DrawerInnerProps> = (
   props,
   ref,
 ) => {
-  const { children, isOpen, anchor, onRequestClose, dialogID, swipeToClose, ...nativeProps } =
+  const { children, isOpen, anchor, size, onRequestClose, dialogID, swipeToClose, ...nativeProps } =
     props;
   const elementRef = React.useRef<HTMLDivElement | null>(null);
   React.useImperativeHandle(ref, () => elementRef.current as HTMLDivElement);
@@ -250,22 +166,10 @@ const DrawerInner: React.ForwardRefRenderFunction<HTMLDivElement, DrawerInnerPro
     onClose: onRequestClose,
   });
 
-  const Element = React.useMemo(() => {
-    switch (anchor) {
-      case 'top':
-        return StyledDrawerTopInner;
-      case 'left':
-        return StyledDrawerLeftInner;
-      case 'right':
-        return StyledDrawerRightInner;
-      case 'bottom':
-      default:
-        return StyledDrawerBottomInner;
-    }
-  }, [anchor]);
-
   return (
     <Element
+      $side={anchor}
+      $size={size}
       role="dialog"
       aria-modal="true"
       isOpen={isOpen}

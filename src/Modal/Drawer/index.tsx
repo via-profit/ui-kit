@@ -7,8 +7,10 @@ import Header, { DrawerHeaderProps } from './DrawerHeader';
 import Content, { DrawerContentProps } from './DrawerContent';
 import Footer, { DrawerFooterProps } from './DrawerFooter';
 import Overlay, { ModalOverlayProps } from '../BaseModal/ModalOverlay';
-import type { ModalInnerProps } from '../BaseModal/ModalInner';
+import type { DialogSize } from '../Dialog';
 import useDialogID from '../BaseModal/useDialogID';
+
+export type DrawerSize = DialogSize;
 
 export type { AnchorVariant, DrawerInnerProps } from './DrawerInner';
 
@@ -20,6 +22,9 @@ export interface DrawerProps extends Omit<BaseModalProps, 'overrides'> {
    * **Default:** `bottom`
    */
   readonly anchor: AnchorVariant;
+  readonly size?: DrawerSize;
+  readonly 'aria-label'?: string;
+  readonly 'aria-labelledby'?: string;
   /**
    * Drawer content
    */
@@ -100,7 +105,7 @@ export interface DrawerOverrides {
   readonly Overlay?: React.ComponentType<ModalOverlayProps & React.RefAttributes<HTMLDivElement>>;
 }
 
-const Drawer: React.FC<DrawerProps> = props => {
+const Drawer = React.forwardRef<HTMLDivElement, DrawerProps>(function Drawer(props, ref) {
   const {
     children,
     onRequestClose,
@@ -108,6 +113,9 @@ const Drawer: React.FC<DrawerProps> = props => {
     header,
     closeButtonLabel,
     anchor,
+    size,
+    'aria-label': ariaLabel,
+    'aria-labelledby': labelledBy,
     toolbar,
     footer,
     overrides,
@@ -127,25 +135,6 @@ const Drawer: React.FC<DrawerProps> = props => {
   const hasTitle = typeof header !== 'undefined' && header !== null;
   const InnerComponent = overrides?.Inner || DrawerInner;
 
-  // Created once: a component created during the render is a new type on every render,
-  // so React would remount the whole drawer content (inputs lose the focus and the state)
-  const Inner = React.useMemo(
-    () =>
-      React.forwardRef<HTMLDivElement, ModalInnerProps>(function Inner(innerProps, ref) {
-        return (
-          <InnerComponent
-            anchor={anchor}
-            dialogID={dialogID}
-            swipeToClose={swipeToClose}
-            aria-labelledby={hasTitle ? `${dialogID}-title` : undefined}
-            ref={ref}
-            {...innerProps}
-          />
-        );
-      }),
-    [InnerComponent, anchor, dialogID, hasTitle, swipeToClose],
-  );
-
   const overridesMap = React.useMemo(
     () => ({
       Container: overrides?.Container || Container,
@@ -157,17 +146,35 @@ const Drawer: React.FC<DrawerProps> = props => {
     [overrides],
   );
 
-  const modalOverrides = React.useMemo(
-    () => ({ Overlay: overridesMap.Overlay, Inner }),
-    [overridesMap.Overlay, Inner],
-  );
-
   return (
     <>
-      <BaseModal onRequestClose={onRequestClose} {...otherProps} overrides={modalOverrides}>
-        <overridesMap.Container anchor={anchor}>
+      <BaseModal
+        onRequestClose={onRequestClose}
+        {...otherProps}
+        overrides={{ Overlay: overridesMap.Overlay }}
+        renderInner={inner => (
+          <InnerComponent
+            {...inner}
+            ref={ref}
+            anchor={anchor}
+            size={size}
+            dialogID={dialogID}
+            swipeToClose={swipeToClose}
+            role="dialog"
+            aria-modal="true"
+            aria-label={ariaLabel}
+            aria-labelledby={
+              labelledBy ?? (hasTitle && !ariaLabel ? dialogID + '-title' : undefined)
+            }
+          />
+        )}
+      >
+        <overridesMap.Container size={size} anchor={anchor}>
           {hasHeader && (
             <overridesMap.Header
+              anchor={anchor}
+              size={size}
+              toolbar={toolbar}
               showCloseButton={showCloseButton}
               closeButtonLabel={closeButtonLabel}
               dialogID={dialogID}
@@ -178,12 +185,18 @@ const Drawer: React.FC<DrawerProps> = props => {
             </overridesMap.Header>
           )}
 
-          <overridesMap.Content anchor={anchor}>{children}</overridesMap.Content>
-          {hasFooter && <overridesMap.Footer anchor={anchor}>{footer}</overridesMap.Footer>}
+          <overridesMap.Content size={size} anchor={anchor}>
+            {children}
+          </overridesMap.Content>
+          {hasFooter && (
+            <overridesMap.Footer size={size} anchor={anchor}>
+              {footer}
+            </overridesMap.Footer>
+          )}
         </overridesMap.Container>
       </BaseModal>
     </>
   );
-};
+});
 
 export default Drawer;
