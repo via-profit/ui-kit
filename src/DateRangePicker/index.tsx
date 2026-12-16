@@ -10,6 +10,8 @@ import styled from '../ThemeProvider/styled';
 
 export type DateRange = [Date | null, Date | null] | null;
 export interface QuickRange {
+  /** Provide a unique key for presets that share dates and a non-text label. */
+  readonly id?: string;
   readonly label: React.ReactNode;
   readonly value: DateRange;
 }
@@ -235,16 +237,17 @@ const DateRangePicker = React.forwardRef<HTMLDivElement, DateRangePickerProps>(
               }}
             />
             <Actions>
-              {quickRanges.map(({ label, value: range }, index) => (
+              {quickRanges.map(({ id: presetId, label, value: range }) => (
                 <Action
                   type="button"
                   variant="plain"
                   key={
-                    String(range?.[0]?.getTime()) +
-                    '-' +
-                    String(range?.[1]?.getTime()) +
-                    '-' +
-                    index
+                    presetId ??
+                    [
+                      range?.[0]?.getTime(),
+                      range?.[1]?.getTime(),
+                      typeof label === 'string' ? label : '',
+                    ].join(':')
                   }
                   disabled={!permitted(range)}
                   onClick={() => commit(range)}
