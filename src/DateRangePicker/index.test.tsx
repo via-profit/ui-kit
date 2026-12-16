@@ -11,6 +11,7 @@ it('commits only completed ranges and cancels drafts on escape', () => {
   render(<DateRangePicker label="Period" defaultValue={[date(4), date(7)]} onChange={change} />);
   const field = screen.getByRole('textbox');
   fireEvent.keyDown(field, { key: 'Enter' });
+  expect(document.activeElement?.getAttribute('data-date')).toBe('2026-0-4');
   clickDay(12);
   expect(change).not.toHaveBeenCalled();
   fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' });

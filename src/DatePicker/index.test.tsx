@@ -53,3 +53,17 @@ describe('DatePicker', () => {
     expect(input.value).toBe('06.01.2026');
   });
 });
+
+it('focuses its day when the portal mounts and preserves focus on rerender', () => {
+  const picker = (disabled = false) => (
+    <DatePicker defaultOpen disabled={disabled} template="dd.mm.yyyy" defaultValue={initialDate} />
+  );
+  const { rerender } = render(picker(true));
+  expect(screen.queryByRole('dialog')).toBeNull();
+  rerender(picker());
+  expect(document.activeElement?.getAttribute('data-date')).toBe('2026-0-5');
+  const first = screen.getByRole('dialog').querySelector('button')!;
+  first.focus();
+  rerender(picker());
+  expect(document.activeElement).toBe(first);
+});

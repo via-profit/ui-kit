@@ -4,6 +4,7 @@ import React, { MouseEventHandler } from 'react';
 import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
 
+import focusCalendar from '../Calendar/focusCalendar';
 import Calendar, {
   CalendarOverrides,
   WeekDayName,
@@ -206,7 +207,6 @@ const DatePicker: React.FC<DatePickerProps> = props => {
 
   const inputRef = React.useRef<HTMLInputElement | null>(null);
   const buttonRef = React.useRef<HTMLButtonElement | null>(null);
-  const popperRef = React.useRef<HTMLDivElement | null>(null);
 
   const setInputRef = React.useCallback(
     (el: HTMLInputElement | null) => {
@@ -269,7 +269,8 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     [isControlled, onChange],
   );
   const [textFieldRef, setTextFieldRef] = React.useState<HTMLDivElement | null>(null);
-  const [isOpen, setOpen] = useOpenState({ isOpen: openProp, defaultOpen, onOpenChange });
+  const [open, setOpen] = useOpenState({ isOpen: openProp, defaultOpen, onOpenChange });
+  const isOpen = open && !disabled;
   const { getMaskByTemplate, formatInputByTemplate, parseInputByTemplate } = useDatePickerFormat();
 
   React.useEffect(() => {
@@ -320,17 +321,6 @@ const DatePicker: React.FC<DatePickerProps> = props => {
       setOpen(!isOpen);
     }
   }, [readOnly, isOpen, setOpen]);
-
-  // The keyboard focus goes to the calendar when it is opened: the selected day, today or the first one
-  React.useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const frame = requestAnimationFrame(() => {
-      popperRef.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]')?.focus();
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [isOpen]);
 
   const close = React.useCallback(() => {
     setOpen(false);
@@ -450,7 +440,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
         ignoreElements={[textFieldRef]}
       >
         <Popper
-          ref={popperRef}
+          ref={focusCalendar}
           isOpen={isOpen}
           anchorElement={textFieldRef}
           role="dialog"

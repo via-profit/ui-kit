@@ -1,4 +1,5 @@
 import React from 'react';
+import focusCalendar from '../Calendar/focusCalendar';
 import Calendar, { CalendarOverrides, CalendarValue, WeekDayName } from '../Calendar';
 import Icon from '../DatePicker/DatePickerIcon';
 import TextField, { TextFieldProps, TextFieldOverrides } from '../TextField';
@@ -121,20 +122,11 @@ const DateRangePicker = React.forwardRef<HTMLDivElement, DateRangePickerProps>(
       [inputRef],
     );
     const id = React.useId();
-    const popup = React.useRef<HTMLDivElement | null>(null);
     const startTime = from?.getTime(),
       endTime = to?.getTime();
     React.useEffect(() => {
       setDraft(null);
     }, [visible, startTime, endTime]);
-    React.useEffect(() => {
-      if (!visible || !anchor) return undefined;
-      const frame = requestAnimationFrame(() =>
-        popup.current?.querySelector<HTMLElement>('[data-date][tabindex="0"]')?.focus(),
-      );
-
-      return () => cancelAnimationFrame(frame);
-    }, [visible, anchor]);
     const format = new Intl.DateTimeFormat(locale);
     const text = formatValue
       ? formatValue(selected)
@@ -220,7 +212,7 @@ const DateRangePicker = React.forwardRef<HTMLDivElement, DateRangePickerProps>(
           onRequestClose={event => close(event instanceof KeyboardEvent)}
           overrides={overrides.Popover}
           anchorPos="bottom-start"
-          ref={popup}
+          ref={focusCalendar}
         >
           <Panel>
             <Calendar

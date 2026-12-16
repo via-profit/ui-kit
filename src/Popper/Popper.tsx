@@ -291,6 +291,16 @@ const Popper: React.ForwardRefRenderFunction<HTMLDivElement, PopperProps> = (pro
   }, [actualPlacement]);
   const childrenMemo = React.useMemo(() => children, [children]);
 
+  // A position update must not detach the child's ref and reset its keyboard focus.
+  const setContainer = React.useCallback(
+    (node: HTMLDivElement | null) => {
+      popperRef.current = node;
+      if (typeof ref === 'function') ref(node);
+      else if (ref) ref.current = node;
+    },
+    [popperRef, ref],
+  );
+
   const renderNode = React.useCallback(
     () => (
       <overridesMap.Container
@@ -310,18 +320,7 @@ const Popper: React.ForwardRefRenderFunction<HTMLDivElement, PopperProps> = (pro
         positionStrategy={positionStrategy}
         data-popper-placement={actualPlacement}
         data-popper-strategy={positionStrategy}
-        ref={el => {
-          popperRef.current = el;
-
-          if (ref) {
-            if (typeof ref === 'function') {
-              ref(el);
-            }
-            if (typeof ref === 'object') {
-              ref.current = el;
-            }
-          }
-        }}
+        ref={setContainer}
       >
         {childrenMemo}
       </overridesMap.Container>
@@ -336,8 +335,7 @@ const Popper: React.ForwardRefRenderFunction<HTMLDivElement, PopperProps> = (pro
       positionStrategy,
       zIndex,
       childrenMemo,
-      popperRef,
-      ref,
+      setContainer,
     ],
   );
 
