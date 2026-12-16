@@ -1,3 +1,4 @@
+import useOpenState, { type OpenStateProps } from '../utils/useOpenState';
 import React from 'react';
 
 import TextField, { TextFieldProps } from '../TextField';
@@ -52,6 +53,8 @@ export interface AutocompleteProps<T, Multiple extends boolean | undefined = und
    * If `true` then menu is open, otherwise - closed
    */
   readonly isOpen?: boolean;
+  readonly defaultOpen?: boolean;
+  readonly onOpenChange?: OpenStateProps['onOpenChange'];
 
   /**
    * Anchor position\
@@ -168,6 +171,7 @@ export interface AutocompleteProps<T, Multiple extends boolean | undefined = und
   /**
    * The function that will be called at the moment when you want to close the autocomplete
    */
+  /** @deprecated Use onOpenChange instead. */
   readonly onRequestClose?: OnRequestClose;
 
   /**
@@ -193,6 +197,7 @@ export interface AutocompleteProps<T, Multiple extends boolean | undefined = und
   /**
    * The function that will be called at the moment when you want to open the selectbox
    */
+  /** @deprecated Use onOpenChange instead. */
   readonly onRequestOpen?: (
     event:
       | React.KeyboardEvent<HTMLElement>
@@ -272,7 +277,9 @@ const Autocomplete = React.forwardRef(
       value,
       defaultValue: _defaultValue,
       multiple,
-      isOpen = false,
+      isOpen: openProp,
+      defaultOpen,
+      onOpenChange,
       isLoading = false,
       clearOnBlur = true,
       anchorPos = 'bottom-fill',
@@ -298,17 +305,43 @@ const Autocomplete = React.forwardRef(
       inputValue: controlledInputValue,
       onInputValueChange,
       getOptionSelected,
-      onRequestOpen = () => undefined,
-      onRequestClose = () => undefined,
+      onRequestOpen: legacyOpen,
+      onRequestClose: legacyClose,
       overrides,
       ...nativeInputProps
     } = props;
+    const [isOpen, request] = useOpenState(
+      { isOpen: openProp, defaultOpen, onOpenChange },
+      Boolean(legacyOpen || legacyClose),
+    );
+    const onRequestOpen: NonNullable<AutocompleteProps<T, Multiple>['onRequestOpen']> =
+      React.useCallback(
+        event => {
+          legacyOpen?.(event);
+          request(true);
+        },
+        [legacyOpen, request],
+      );
+    const onRequestClose: OnRequestClose = React.useCallback(
+      event => {
+        legacyClose?.(event);
+        request(false);
+      },
+      [legacyClose, request],
+    );
     const menuRef = React.useRef<MenuRef | null>(null);
     const fieldInputRef = React.useRef<HTMLInputElement | null>(null);
     const isFocusedRef = React.useRef(false);
     const itemsRef = React.useRef(items);
-    const { currentOpen, filteredItems, inputValue, currentValue, anchorElement, currentLoading } =
-      useContextState();
+    const currentOpen = isOpen;
+    const {
+      currentOpen: contextOpen,
+      filteredItems,
+      inputValue,
+      currentValue,
+      anchorElement,
+      currentLoading,
+    } = useContextState();
     const dispatch = useContextDispatch();
     const overridesMap = React.useMemo(
       () => ({
@@ -493,6 +526,7 @@ const Autocomplete = React.forwardRef(
 
           case 'Escape':
             if (currentOpen) {
+              event.stopPropagation();
               onRequestClose(event);
             }
 
@@ -580,10 +614,10 @@ const Autocomplete = React.forwardRef(
     }, [filteredItems]);
 
     React.useEffect(() => {
-      if (currentOpen !== isOpen) {
+      if (contextOpen !== isOpen) {
         dispatch(actionSetPartial({ currentOpen: isOpen }));
       }
-    }, [isOpen, currentOpen, dispatch]);
+    }, [isOpen, contextOpen, dispatch]);
 
     React.useEffect(() => {
       if (currentLoading !== isLoading) {
@@ -691,12 +725,6 @@ const Autocomplete = React.forwardRef(
         }
         onInputValueChange?.(event.currentTarget.value);
 
-        // If openOnFocus is false, but value is not empty
-        // we should open menu list if is not opened
-        if (!openOnFocus && isFocusedRef.current && !currentOpen && filteredItems.length > 0) {
-          onRequestOpen(event);
-        }
-
         const newFilteredItems = applyFilterForItems(event.currentTarget.value, items);
 
         if (newFilteredItems.length === 0 && currentOpen) {
@@ -723,7 +751,6 @@ const Autocomplete = React.forwardRef(
         onInputValueChange,
         onRequestClose,
         onRequestOpen,
-        openOnFocus,
       ],
     );
 

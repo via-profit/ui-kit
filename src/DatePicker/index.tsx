@@ -1,3 +1,4 @@
+import useOpenState, { type OpenStateProps } from '../utils/useOpenState';
 import React, { MouseEventHandler } from 'react';
 import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
@@ -20,131 +21,129 @@ import useDatePickerFormat from './useDatePickerFormat';
 
 export * from './useDatePickerFormat';
 
-export type DatePickerProps = Omit<
-  TextFieldProps,
-  'value' | 'onChange' | 'overrides' | 'defaultValue'
-> & {
-  /**
-   * The current date (controlled mode). Pass it together with `onChange`
-   */
-  readonly value?: Date | null;
+export type DatePickerProps = OpenStateProps &
+  Omit<TextFieldProps, 'value' | 'onChange' | 'overrides' | 'defaultValue'> & {
+    /**
+     * The current date (controlled mode). Pass it together with `onChange`
+     */
+    readonly value?: Date | null;
 
-  /**
-   * The initial date of the uncontrolled date picker
-   */
-  readonly defaultValue?: Date | null;
+    /**
+     * The initial date of the uncontrolled date picker
+     */
+    readonly defaultValue?: Date | null;
 
-  /**
-   * Will be invoked when date would be changed.\
-   * Receives `null` when the field was cleared
-   */
-  readonly onChange?: (date: Date | null) => void;
-  /**
-   * Date template, e.g. `dd.mm.yyyy` or `yyyy-mm-dd`.\
-   * Every char of the template is one char of the field, so use the fixed width parts:
-   * `dd` — day, `mm` — month, `yyyy` — year (`yy` — two digits of the year)
-   */
-  readonly template: string;
+    /**
+     * Will be invoked when date would be changed.\
+     * Receives `null` when the field was cleared
+     */
+    readonly onChange?: (date: Date | null) => void;
+    /**
+     * Date template, e.g. `dd.mm.yyyy` or `yyyy-mm-dd`.\
+     * Every char of the template is one char of the field, so use the fixed width parts:
+     * `dd` — day, `mm` — month, `yyyy` — year (`yy` — two digits of the year)
+     */
+    readonly template: string;
 
-  /**
-   * The label of the calendar button for screen readers and the tooltip.
-   * Also the label of the calendar popup\
-   * **Default:** `Choose date`
-   */
-  readonly calendarButtonTooltip?: string;
+    /**
+     * The label of the calendar button for screen readers and the tooltip.
+     * Also the label of the calendar popup\
+     * **Default:** `Choose date`
+     */
+    readonly calendarButtonTooltip?: string;
 
-  /**
-   * The label of the «previous» button of the calendar\
-   * **Default:** `Previous`
-   */
-  readonly prevButtonLabel?: string;
+    /**
+     * The label of the «previous» button of the calendar\
+     * **Default:** `Previous`
+     */
+    readonly prevButtonLabel?: string;
 
-  /**
-   * The label of the «next» button of the calendar\
-   * **Default:** `Next`
-   */
-  readonly nextButtonLabel?: string;
+    /**
+     * The label of the «next» button of the calendar\
+     * **Default:** `Next`
+     */
+    readonly nextButtonLabel?: string;
 
-  /**
-   * Minimum date limit
-   */
-  readonly minDate?: Date;
+    /**
+     * Minimum date limit
+     */
+    readonly minDate?: Date;
 
-  /**
-   * Maximum date limit
-   */
-  readonly maxDate?: Date;
+    /**
+     * Maximum date limit
+     */
+    readonly maxDate?: Date;
 
-  /**
-   * calendar locale\
-   * **Default:** `ru-RU`
-   */
-  readonly locale?: string;
+    /**
+     * calendar locale\
+     * **Default:** `ru-RU`
+     */
+    readonly locale?: string;
 
-  /**
-   * The day the week starts from\
-   * **Default:** `monday`
-   */
-  readonly weekStartDay?: WeekDayName;
+    /**
+     * The day the week starts from\
+     * **Default:** `monday`
+     */
+    readonly weekStartDay?: WeekDayName;
 
-  /**
-   * Int weekday format\
-   * **Default:** `short`
-   */
-  readonly weekDayLabelFormat?: WeekNameLabelFormat;
+    /**
+     * Int weekday format\
+     * **Default:** `short`
+     */
+    readonly weekDayLabelFormat?: WeekNameLabelFormat;
 
-  /**
-   * Display days with leading zero
-   */
-  readonly displayLeadingZero?: boolean;
+    /**
+     * Display days with leading zero
+     */
+    readonly displayLeadingZero?: boolean;
 
-  /**
-   * Mark current day cell
-   */
-  readonly markToday?: boolean;
+    /**
+     * Mark current day cell
+     */
+    readonly markToday?: boolean;
 
-  /**
-   * array of badges
-   */
-  readonly badges?: readonly CalendarBadge[];
+    /**
+     * array of badges
+     */
+    readonly badges?: readonly CalendarBadge[];
 
-  /**
-   * Label for the Reset button. If label passed, then button will be rendered
-   */
-  readonly resetButtonLabel?: string;
+    /**
+     * Label for the Reset button. If label passed, then button will be rendered
+     */
+    readonly resetButtonLabel?: string;
 
-  /**
-   * Label for the Today button. If label passed, then button will be rendered
-   */
-  readonly todayButtonLabel?: string;
+    /**
+     * Label for the Today button. If label passed, then button will be rendered
+     */
+    readonly todayButtonLabel?: string;
 
-  /**
-   * Heading
-   */
-  readonly heading?: React.ReactNode;
+    /**
+     * Heading
+     */
+    readonly heading?: React.ReactNode;
 
-  /**
-   * Subheading
-   */
-  readonly subheading?: React.ReactNode;
+    /**
+     * Subheading
+     */
+    readonly subheading?: React.ReactNode;
 
-  /**
-   * Initial name of the view
-   */
-  readonly view?: CalendarView;
+    /**
+     * Initial name of the view
+     */
+    readonly view?: CalendarView;
 
-  readonly views?: readonly CalendarView[];
+    readonly views?: readonly CalendarView[];
 
-  /**
-   * Custom footer elements
-   */
-  readonly footer?: React.JSX.Element;
+    /**
+     * Custom footer elements
+     */
+    readonly footer?: React.JSX.Element;
 
-  /**
-   * Overridable components map
-   */
-  readonly overrides?: CalendarOverrides & TextFieldOverrides;
-};
+    /**
+     * Overridable components map
+     */
+    readonly overrides?: CalendarOverrides & TextFieldOverrides;
+  };
 
 const StyledMaskedField = styled(MaskedField)`
   ${({ readOnly, disabled }) =>
@@ -161,6 +160,9 @@ const DatePicker: React.FC<DatePickerProps> = props => {
   const {
     value,
     defaultValue,
+    isOpen: openProp,
+    defaultOpen,
+    onOpenChange,
     template,
     onChange,
     calendarButtonTooltip,
@@ -263,7 +265,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     [isControlled, onChange],
   );
   const [textFieldRef, setTextFieldRef] = React.useState<HTMLDivElement | null>(null);
-  const [isOpen, setOpen] = React.useState(false);
+  const [isOpen, setOpen] = useOpenState({ isOpen: openProp, defaultOpen, onOpenChange });
   const { getMaskByTemplate, formatInputByTemplate, parseInputByTemplate } = useDatePickerFormat();
 
   React.useEffect(() => {
@@ -311,9 +313,9 @@ const DatePicker: React.FC<DatePickerProps> = props => {
 
   const handleClick: MouseEventHandler<HTMLInputElement> = React.useCallback(() => {
     if (readOnly) {
-      setOpen(open => !open);
+      setOpen(!isOpen);
     }
-  }, [readOnly]);
+  }, [readOnly, isOpen, setOpen]);
 
   // The keyboard focus goes to the calendar when it is opened: the selected day, today or the first one
   React.useEffect(() => {
@@ -332,7 +334,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     (readOnly ? inputRef.current : (buttonRef.current ?? inputRef.current))?.focus({
       preventScroll: true,
     });
-  }, [readOnly]);
+  }, [readOnly, setOpen]);
 
   const handlePopperKeyDown = React.useCallback(
     (event: React.KeyboardEvent<HTMLDivElement>) => {
@@ -352,7 +354,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
         iconOnly
         variant="plain"
         type="button"
-        onClick={() => setOpen(open => !open)}
+        onClick={() => setOpen(!isOpen)}
         title={calendarLabel}
         aria-label={calendarLabel}
         aria-haspopup="dialog"
@@ -361,7 +363,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
         <DatePickerIcon />
       </Button>
     ),
-    [calendarLabel, disabled, isOpen],
+    [calendarLabel, disabled, isOpen, setOpen],
   );
 
   const handleChange: NonNullable<MaskedFieldProps['onChange']> = React.useCallback(
@@ -418,7 +420,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
       setOpen(false);
       inputRef.current?.focus();
     },
-    [commitValue],
+    [commitValue, setOpen],
   );
 
   return (

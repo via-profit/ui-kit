@@ -1,3 +1,4 @@
+import useOpenState, { type OpenStateProps } from '../utils/useOpenState';
 import * as React from 'react';
 
 import { GetOptionSelected, MenuRef, OnRequestClose, Value } from '../Menu';
@@ -46,6 +47,8 @@ export interface SelectboxProps<T, Multiple extends boolean | undefined = undefi
    * If `true` then menu is open, otherwise - closed
    */
   readonly isOpen?: boolean;
+  readonly defaultOpen?: boolean;
+  readonly onOpenChange?: OpenStateProps['onOpenChange'];
 
   /**
    * Loading indicator visiblility\
@@ -159,11 +162,13 @@ export interface SelectboxProps<T, Multiple extends boolean | undefined = undefi
   /**
    * The function that will be called at the moment when you want to close the selectbox
    */
+  /** @deprecated Use onOpenChange instead. */
   readonly onRequestClose?: OnRequestClose;
 
   /**
    * The function that will be called at the moment when you want to open the selectbox
    */
+  /** @deprecated Use onOpenChange instead. */
   readonly onRequestOpen?: (
     event:
       | React.KeyboardEvent<HTMLElement>
@@ -272,7 +277,9 @@ const Selectbox = React.forwardRef(
       value,
       defaultValue,
       multiple,
-      isOpen = false,
+      isOpen: openProp,
+      defaultOpen,
+      onOpenChange,
       isLoading = false,
       anchorPos = 'bottom-fill',
       fullWidth = false,
@@ -281,8 +288,8 @@ const Selectbox = React.forwardRef(
       selectedItemToString,
       renderValue,
       getOptionSelected,
-      onRequestOpen = () => undefined,
-      onRequestClose = () => undefined,
+      onRequestOpen: legacyOpen,
+      onRequestClose: legacyClose,
       overrides,
       id,
       label,
@@ -294,6 +301,25 @@ const Selectbox = React.forwardRef(
       positionStrategy,
       ...nativeButtonProps
     } = props;
+    const [isOpen, request] = useOpenState(
+      { isOpen: openProp, defaultOpen, onOpenChange },
+      Boolean(legacyOpen || legacyClose),
+    );
+    const onRequestOpen: NonNullable<SelectboxProps<T, Multiple>['onRequestOpen']> =
+      React.useCallback(
+        event => {
+          legacyOpen?.(event);
+          request(true);
+        },
+        [legacyOpen, request],
+      );
+    const onRequestClose: OnRequestClose = React.useCallback(
+      event => {
+        legacyClose?.(event);
+        request(false);
+      },
+      [legacyClose, request],
+    );
 
     const isControlled = typeof value !== 'undefined';
     const [internalValue, setInternalValue] = React.useState<Value<T, Multiple>>(
@@ -474,6 +500,8 @@ const Selectbox = React.forwardRef(
           <overridesMap.Button
             {...buttonProps}
             id={inputID}
+            aria-haspopup="listbox"
+            aria-expanded={isOpen && items.length > 0}
             aria-invalid={error ? true : nativeButtonProps['aria-invalid']}
             aria-describedby={describedBy}
             onClick={handleButtonClick}
