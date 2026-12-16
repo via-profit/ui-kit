@@ -36,7 +36,9 @@ const parseNavigation = (): readonly DocsNavItem[] => {
   const items: DocsNavItem[] = [];
   let group = '';
 
-  rawContent.split('\n').forEach(line => {
+  // The README may be checked out with CRLF line endings (Windows), so `$` in the
+  // expressions below would not match the end of such a line without the split by `\r?\n`
+  rawContent.split(/\r?\n/).forEach(line => {
     const link = line.match(/^\s*-\s\[([^\]]*)\]\(([^)]*)\)(?:\s+—\s+(.*))?$/);
 
     if (link) {
