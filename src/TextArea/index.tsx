@@ -245,3 +245,17 @@ const TextArea: React.ForwardRefRenderFunction<HTMLDivElement, TextAreaProps> = 
 };
 
 export default React.forwardRef(TextArea);
+
+export { default as TextAreaInput } from './TextAreaInput';
+export * from './TextAreaInput';
+
+export { default as TextAreaIconWrapper } from './TextAreaIconWrapper';
+export * from './TextAreaIconWrapper';
+
+export {
+  TextFieldContainer,
+  TextFieldInputWrapper,
+  TextFieldLabel,
+  TextFieldErrorText,
+  TextFieldLabelAsterisk,
+} from '../TextField';

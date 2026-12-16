@@ -542,3 +542,18 @@ Selectbox.displayName = 'Selectbox';
 export default Selectbox as <T, Multiple extends boolean | undefined = undefined>(
   props: SelectboxProps<T, Multiple> & { ref?: React.ForwardedRef<HTMLButtonElement> },
 ) => React.JSX.Element;
+
+export { default as SelectboxButton } from './SelectboxButton';
+export * from './SelectboxButton';
+
+export { default as SelectboxButtonWrapper } from './SelectboxButtonWrapper';
+export * from './SelectboxButtonWrapper';
+
+export { default as SelectboxMenu } from './SelectboxMenu';
+export * from './SelectboxMenu';
+
+export { default as SelectboxChevronIcon } from './SelectboxChevronIcon';
+export * from './SelectboxChevronIcon';
+
+export { default as SelectboxContainer } from './SelectboxContainer';
+export * from './SelectboxContainer';

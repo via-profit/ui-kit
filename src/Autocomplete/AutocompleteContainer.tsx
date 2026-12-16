@@ -745,7 +745,6 @@ const Autocomplete = React.forwardRef(
         applyFilterForItems,
         currentOpen,
         dispatch,
-        filteredItems.length,
         items,
         onInputChange,
         onInputValueChange,

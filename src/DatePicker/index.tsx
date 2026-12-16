@@ -482,3 +482,5 @@ const DatePicker: React.FC<DatePickerProps> = props => {
 };
 
 export default DatePicker;
+
+export { default as DatePickerIcon } from './DatePickerIcon';

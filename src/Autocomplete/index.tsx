@@ -59,3 +59,6 @@ Autocomplete.displayName = 'Autocomplete';
 export default Autocomplete as <T, Multiple extends boolean | undefined = undefined>(
   props: AutocompleteProps<T, Multiple> & { ref?: React.Ref<AutocompleteRef> },
 ) => React.JSX.Element;
+
+export { default as AutocompleteContainer } from './AutocompleteContainer';
+export { default as AutocompleteTextField } from '../TextField';

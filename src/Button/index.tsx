@@ -21,3 +21,20 @@ const Button: React.ForwardRefRenderFunction<HTMLButtonElement, ButtonProps> = (
 );
 
 export default React.forwardRef(Button);
+
+export { default as ButtonContainer } from './ButtonContainer';
+export * from './ButtonContainer';
+
+export { default as ButtonBase } from './ButtonBase';
+export * from './ButtonBase';
+
+export { default as ButtonTextWrapper } from './ButtonTextWrapper';
+export * from './ButtonTextWrapper';
+
+export { default as ButtonIconWrapper } from './ButtonIconWrapper';
+export * from './ButtonIconWrapper';
+
+export { default as ButtonStyled } from './ButtonStyled';
+export * from './ButtonStyled';
+
+export type { ButtonBaseOverrides as ButtonOverrides } from './ButtonBase';

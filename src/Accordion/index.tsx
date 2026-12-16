@@ -147,3 +147,15 @@ const Accordion: React.ForwardRefRenderFunction<HTMLDivElement, AccordionProps> 
 };
 
 export default React.forwardRef(Accordion);
+
+export { default as AccordionActions } from './AccordionActions';
+export * from './AccordionActions';
+
+export { default as AccordionHeader } from './AccordionHeader';
+export * from './AccordionHeader';
+
+export { default as AccordionContent } from './AccordionContent';
+export * from './AccordionContent';
+
+export { default as AccordionContainer } from './AccordionContainer';
+export * from './AccordionContainer';

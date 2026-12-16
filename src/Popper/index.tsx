@@ -5,3 +5,5 @@ export * from './PopperContainer';
 export * from './usePopper';
 
 export default Popper;
+
+export { default as PopperContainer } from './PopperContainer';

@@ -146,3 +146,12 @@ const BaseModal: React.FC<
 };
 
 export default BaseModal;
+
+export { default as ModalInner } from './ModalInner';
+export * from './ModalInner';
+
+export { default as ModalInnerContainer } from './ModalInnerContainer';
+export * from './ModalInnerContainer';
+
+export { default as ModalOverlay } from './ModalOverlay';
+export * from './ModalOverlay';

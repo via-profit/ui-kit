@@ -200,3 +200,19 @@ const Drawer = React.forwardRef<HTMLDivElement, DrawerProps>(function Drawer(pro
 });
 
 export default Drawer;
+
+export { default as DrawerHeader } from './DrawerHeader';
+export * from './DrawerHeader';
+
+export { default as DrawerFooter } from './DrawerFooter';
+export * from './DrawerFooter';
+
+export { default as DrawerContent } from './DrawerContent';
+export * from './DrawerContent';
+
+export { default as DrawerContainer } from './DrawerContainer';
+export * from './DrawerContainer';
+
+export { default as DrawerInner } from './DrawerInner';
+
+export { default as DrawerCloseIcon } from './DrawerCloseIcon';

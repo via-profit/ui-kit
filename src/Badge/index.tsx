@@ -19,3 +19,21 @@ const Badge: React.ForwardRefRenderFunction<HTMLSpanElement, BadgeProps> = (
 ) => <BadgeBase {...props} variant={variant} ref={ref} />;
 
 export default React.forwardRef(Badge);
+
+export { default as BadgeBase } from './BadgeBase';
+export * from './BadgeBase';
+
+export { default as BadgeContainer } from './BadgeContainer';
+export * from './BadgeContainer';
+
+export { default as BadgeDot } from './BadgeDot';
+export * from './BadgeDot';
+
+export { default as BadgeTextWrapper } from './BadgeTextWrapper';
+export * from './BadgeTextWrapper';
+
+export { default as BadgeDeleteButton } from './BadgeDeleteButton';
+export * from './BadgeDeleteButton';
+
+export { default as BadgeDeleteIcon } from './BadgeDeleteIcon';
+export * from './BadgeDeleteIcon';

@@ -3,6 +3,7 @@ import * as React from 'react';
 import Menu, { MenuProps, MenuRef, OnRequestClose, Value } from '../Menu';
 import type { OnChange } from './index';
 
+/** @deprecated Use SelectboxMenuProps. */
 export interface SelectbosMenuProps<T, Multiple extends boolean | undefined = undefined>
   extends MenuProps<T, Multiple> {
   readonly onChange?: OnChange<T, Multiple>;
@@ -73,3 +74,8 @@ SelectboxMenu.displayName = 'SelectboxMenu';
 export default React.memo(SelectboxMenu) as <T, Multiple extends boolean | undefined = undefined>(
   props: SelectbosMenuProps<T, Multiple> & { ref?: React.Ref<MenuRef> },
 ) => React.JSX.Element;
+
+export type SelectboxMenuProps<
+  T,
+  Multiple extends boolean | undefined = undefined,
+> = SelectbosMenuProps<T, Multiple>;

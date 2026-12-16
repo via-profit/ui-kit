@@ -53,3 +53,6 @@ const Modal: React.FC<ModalProps> = props => {
 };
 
 export default Modal;
+
+export * from './BaseModal';
+export { Dialog, Drawer, MessageBox, ConfirmBox };
