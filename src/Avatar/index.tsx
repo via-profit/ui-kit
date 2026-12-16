@@ -1,3 +1,4 @@
+import { filledColors } from '../Color/resolveColor';
 import React from 'react';
 import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
@@ -84,51 +85,10 @@ const Avatar: React.ForwardRefRenderFunction<HTMLSpanElement, AvatarProps> = (pr
     [clickable, onKeyDown],
   );
 
-  const { $background, $color } = React.useMemo(() => {
-    switch (true) {
-      case color === 'primary':
-        return {
-          $color: theme.color.accentPrimaryContrast,
-          $background: theme.color.accentPrimary,
-        };
-      case color === 'secondary':
-        return {
-          $color: theme.color.accentSecondaryContrast,
-          $background: theme.color.accentSecondary,
-        };
-      case typeof color === 'undefined':
-      case color === 'default':
-        return {
-          $background: theme.color.surface.darken(10),
-          $color: theme.color.textPrimary,
-        };
-
-      case typeof color === 'string': {
-        let $background = theme.color.surface;
-        try {
-          if (color) {
-            $background = Color.fromString(color);
-          }
-        } catch (err) {
-          console.warn(`invalid color value «${color}»`);
-        }
-
-        return {
-          $background,
-          $color:
-            $background.getContrast(theme.color.textPrimary) > 5
-              ? theme.color.textPrimary
-              : theme.color.surface,
-        };
-      }
-
-      default:
-        return {
-          $background: theme.color.surface,
-          $color: theme.color.textPrimary,
-        };
-    }
-  }, [color, theme.color]);
+  const { $background, $color } = React.useMemo(
+    () => filledColors(color, theme.color, theme.color.surface.darken(10)),
+    [color, theme.color],
+  );
 
   return (
     <StyledAvatarBase

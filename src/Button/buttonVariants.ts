@@ -1,3 +1,4 @@
+import { filledColors, resolveColor } from '../Color/resolveColor';
 import { css, Theme } from '@emotion/react';
 
 import Color from '../Color';
@@ -20,62 +21,9 @@ type StyledProps = {
   readonly $neutral?: boolean;
 };
 
-const parseColor = (color: string, fallback: Color) => {
-  try {
-    return Color.fromString(color);
-  } catch (err) {
-    console.warn(`invalid color value «${color}»`);
-
-    return fallback;
-  }
-};
-
-/**
- * Text and background colors of the standard variant
- */
-const getStandardColors = (color: ButtonColor, theme: Theme) => {
-  switch (true) {
-    case color === 'primary':
-      return { $color: theme.color.accentPrimaryContrast, $background: theme.color.accentPrimary };
-    case color === 'secondary':
-      return {
-        $color: theme.color.accentSecondaryContrast,
-        $background: theme.color.accentSecondary,
-      };
-    case typeof color === 'undefined':
-    case color === 'default':
-      return { $background: theme.color.surface, $color: theme.color.textPrimary };
-    default: {
-      const $background = parseColor(String(color), theme.color.surface);
-
-      return {
-        $background,
-        $color:
-          $background.getContrast(theme.color.textPrimary) > 5
-            ? theme.color.textPrimary
-            : theme.color.surface,
-      };
-    }
-  }
-};
-
-/**
- * The main color of the outlined, plain and soft variants (text and border)
- */
-const getAccentColor = (color: ButtonColor, theme: Theme) => {
-  switch (true) {
-    case color === 'primary':
-      return theme.color.accentPrimary;
-    case color === 'secondary':
-      return theme.color.accentSecondary;
-    case typeof color === 'undefined':
-    case color === 'default':
-      return theme.color.textPrimary;
-    default:
-      return parseColor(String(color), theme.color.textPrimary);
-  }
-};
-
+const getStandardColors = (color: ButtonColor, theme: Theme) => filledColors(color, theme.color);
+const getAccentColor = (color: ButtonColor, theme: Theme) =>
+  resolveColor(color, theme.color, theme.color.textPrimary);
 const focusOutlineColor = (color: Color, theme: Theme) =>
   color.toRgbString() === theme.color.accentPrimary.toRgbString()
     ? theme.color.textPrimary.toString()

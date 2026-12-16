@@ -6,3 +6,5 @@ export * from './ColorProp';
 export * from './ColorGenerator';
 
 export default Color;
+
+export { resolveColor } from './resolveColor';

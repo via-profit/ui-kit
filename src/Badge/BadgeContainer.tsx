@@ -1,3 +1,4 @@
+import { filledColors, resolveColor } from '../Color/resolveColor';
 import React from 'react';
 import styled from '../ThemeProvider/styled';
 import { css, Theme } from '@emotion/react';
@@ -26,75 +27,18 @@ type StyledProps = {
   readonly $clickable: boolean;
 };
 
-const parseColor = (color: string, fallback: Color) => {
-  try {
-    return Color.fromString(color);
-  } catch (err) {
-    console.warn(`invalid color value «${color}»`);
+const getStandardColors = (color: ColorProp | undefined, theme: Theme) =>
+  filledColors(color, theme.color, theme.color.surface.darken(10));
+const getOutlinedColors = (color: ColorProp | undefined, theme: Theme) => {
+  const base = resolveColor(color, theme.color, theme.color.textPrimary);
 
-    return fallback;
-  }
+  return {
+    $color: base,
+    $background: color === undefined || color === 'default' ? base.lighten(100) : base,
+  };
 };
-
-const getStandardColors = (color: BadgeContainerProps['color'], theme: Theme) => {
-  switch (true) {
-    case color === 'primary':
-      return { $color: theme.color.accentPrimaryContrast, $background: theme.color.accentPrimary };
-    case color === 'secondary':
-      return {
-        $color: theme.color.accentSecondaryContrast,
-        $background: theme.color.accentSecondary,
-      };
-    case typeof color === 'undefined':
-    case color === 'default':
-      return { $background: theme.color.surface.darken(10), $color: theme.color.textPrimary };
-    default: {
-      const $background = parseColor(String(color), theme.color.surface);
-
-      return {
-        $background,
-        $color:
-          $background.getContrast(theme.color.textPrimary) > 5
-            ? theme.color.textPrimary
-            : theme.color.surface,
-      };
-    }
-  }
-};
-
-const getOutlinedColors = (color: BadgeContainerProps['color'], theme: Theme) => {
-  switch (true) {
-    case color === 'primary':
-      return { $color: theme.color.accentPrimary, $background: theme.color.accentPrimary };
-    case color === 'secondary':
-      return { $color: theme.color.accentSecondary, $background: theme.color.accentSecondary };
-    case typeof color === 'undefined':
-    case color === 'default':
-      return {
-        $color: Color.fromString(theme.color.textPrimary.toString()),
-        $background: theme.color.textPrimary.lighten(100),
-      };
-    default: {
-      const c = parseColor(String(color), theme.color.textPrimary);
-
-      return { $color: c, $background: c };
-    }
-  }
-};
-
-/**
- * The pale background of the color and the text of the same hue: dark on the light theme,
- * light on the dark one. `$background` is the color itself
- */
-const getSoftColors = (color: BadgeContainerProps['color'], theme: Theme) => {
-  const base =
-    color === 'primary'
-      ? theme.color.accentPrimary
-      : color === 'secondary'
-        ? theme.color.accentSecondary
-        : typeof color === 'undefined' || color === 'default'
-          ? theme.color.textPrimary
-          : parseColor(String(color), theme.color.textPrimary);
+const getSoftColors = (color: ColorProp | undefined, theme: Theme) => {
+  const base = resolveColor(color, theme.color, theme.color.textPrimary);
 
   return {
     $background: base,
