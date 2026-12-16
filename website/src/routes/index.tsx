@@ -32,6 +32,18 @@ const docPages: Readonly<Record<string, () => Promise<DocPageModule>>> = {
     import(/* webpackChunkName: "doc-page-button-group" */ '~/pages/Docs/ButtonGroup/ButtonGroupOverview'),
   button: () =>
     import(/* webpackChunkName: "doc-page-button" */ '~/pages/Docs/Button/ButtonOverview'),
+  'form-field': () =>
+    import(/* webpackChunkName: "doc-page-form-field" */ '~/pages/Docs/FormField/FormFieldOverview'),
+  'form-section': () =>
+    import(/* webpackChunkName: "doc-page-form-section" */ '~/pages/Docs/FormSection/FormSectionOverview'),
+  'date-range-picker': () =>
+    import(/* webpackChunkName: "doc-page-date-range-picker" */ '~/pages/Docs/DateRangePicker/DateRangePickerOverview'),
+  'ui-messages-provider': () =>
+    import(/* webpackChunkName: "doc-page-ui-messages-provider" */ '~/pages/Docs/UiMessagesProvider/UiMessagesProviderOverview'),
+  'action-menu': () =>
+    import(/* webpackChunkName: "doc-page-action-menu" */ '~/pages/Docs/ActionMenu/ActionMenuOverview'),
+  'popover': () =>
+    import(/* webpackChunkName: "doc-page-popover" */ '~/pages/Docs/Popover/PopoverOverview'),
   'date-picker': () =>
     import(/* webpackChunkName: "doc-page-date-picker" */ '~/pages/Docs/DatePicker/DatePickerOverview'),
   'file-dropzone': () =>
