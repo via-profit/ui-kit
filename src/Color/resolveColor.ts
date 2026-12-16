@@ -17,7 +17,7 @@ export const resolveColor = (
     case 'secondary':
       return c.accentSecondary;
     case 'muted':
-      return c.textSecondary;
+      return c.muted;
     case 'info':
       return c.info;
     case 'error':
@@ -44,6 +44,8 @@ export const filledColors = (color: ColorProp | undefined, c: Palette, neutral =
         return c.accentPrimaryContrast;
       case 'secondary':
         return c.accentSecondaryContrast;
+      case 'muted':
+        return c.mutedContrast;
       case 'info':
         return c.infoContrast;
       case 'error':

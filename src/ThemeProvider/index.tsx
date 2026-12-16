@@ -7,7 +7,7 @@ import { getDefaultTheme, resolveTheme } from './theme';
 export { useTheme } from './useTheme';
 export { getDefaultTheme, resolveTheme };
 
-export * from './createTheme';
+export { createTheme, createDarkTheme } from './createTheme';
 export * from './size';
 export * from './tokens';
 
@@ -50,6 +50,8 @@ export interface UIThemeOverrideColor {
   readonly fieldBackground?: string;
   readonly overlay?: string;
   readonly textDisabled?: string;
+  readonly muted?: string;
+  readonly mutedContrast?: string;
   readonly info?: string;
   readonly infoContrast?: string;
   readonly backgroundPrimary?: string;
@@ -256,6 +258,9 @@ export interface UIThemeOverrides {
   readonly color?: UIThemeOverrideColor;
 }
 
+/** Previously created themes are completed from their own colors and sizes.
+ * When using module augmentation, remove built-in tokens, extend UIThemeOverrideSizes
+ * and UIThemeOverrideRadius for custom keys and pass overrides through createTheme. */
 const ThemeProvider: React.FC<ThemeProviderProps> = props => {
   const { children, theme } = props;
 
@@ -266,9 +271,14 @@ const ThemeProvider: React.FC<ThemeProviderProps> = props => {
 
 export type CreateTheme = (overrides?: UIThemeOverrides) => UITheme;
 
+/** Accept pre-token themes as well as fully resolved themes. */
+export type ThemeInput = Omit<UIThemeOverrides, 'color'> & {
+  readonly color?: Partial<UITheme['color']>;
+};
+
 export interface ThemeProviderProps {
   readonly children: React.ReactNode | readonly React.ReactNode[];
-  readonly theme?: UITheme;
+  readonly theme?: ThemeInput;
 }
 
 export default ThemeProvider;

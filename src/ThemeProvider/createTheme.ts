@@ -1,7 +1,11 @@
 import Color from '../Color';
-import { CreateTheme } from './index';
+import type { CreateTheme, ThemeInput, UITheme, UIThemeOverrides } from './index';
 
-export const createTheme: CreateTheme = overrides => {
+const resolved = new WeakMap<object, UITheme>();
+type Input = Omit<UIThemeOverrides, 'color'> & {
+  readonly color?: Partial<Record<keyof UITheme['color'], string | Color>>;
+};
+const build = (overrides?: Input): UITheme => {
   const {
     isDark,
     fontSize,
@@ -25,7 +29,7 @@ export const createTheme: CreateTheme = overrides => {
   } = {
     ...rest,
     isDark: typeof isDark === 'boolean' ? isDark : false,
-    // Empty by default: the components keep their own fonts, focus and shadows
+    // Merge each style independently so a custom line height preserves the font size.
     typography: {
       ...typography,
       h1: { fontSize: '2em', fontWeight: 700, ...typography?.h1 },
@@ -113,32 +117,40 @@ export const createTheme: CreateTheme = overrides => {
     successContrast: '#ffffff',
   };
 
-  Object.entries({ ...defaultColors, ...color }).forEach(([colorName, colorValue]) => {
-    try {
-      theme.color[colorName] = Color.fromString(colorValue);
-    } catch (error) {
-      // A broken custom color must not break the whole theme: keep the default one and warn
-      const fallback = defaultColors[colorName as keyof typeof defaultColors];
+  Object.entries<string | Color>({ ...defaultColors, ...color }).forEach(
+    ([colorName, colorValue]) => {
+      try {
+        theme.color[colorName] =
+          colorValue instanceof Color ? colorValue : Color.fromString(colorValue);
+      } catch (error) {
+        // A broken custom color must not break the whole theme: keep the default one and warn
+        const fallback = defaultColors[colorName as keyof typeof defaultColors];
 
-      console.warn(
-        `[ui-kit] invalid color «${colorName}»: ${colorValue}. ` +
-          (fallback ? 'The default color is used' : 'The token is skipped'),
-      );
+        console.warn(
+          `[ui-kit] invalid color «${colorName}»: ${colorValue}. ` +
+            (fallback ? 'The default color is used' : 'The token is skipped'),
+        );
 
-      if (fallback) {
-        theme.color[colorName] = Color.fromString(fallback);
+        if (fallback) {
+          theme.color[colorName] = Color.fromString(fallback);
+        }
       }
-    }
-  });
+    },
+  );
 
   const c = theme.color;
+  c.muted ??= c.textSecondary;
+  c.mutedContrast ??= c.muted.getContrastColor();
   c.border ??= isDark ? c.textPrimary.darken(100) : c.textPrimary.lighten(150);
   c.borderStrong ??= c.textPrimary.alpha(0.55);
   c.fieldBackground ??= c.textFieldBackground ?? c.surface;
   c.textDisabled ??= c.textPrimary.alpha(0.4);
   c.overlay ??= (isDark ? c.backgroundPrimary : c.textPrimary).darken(30).alpha(0.8);
 
-  return theme as ReturnType<CreateTheme>;
+  const complete = theme as UITheme;
+  resolved.set(complete, complete);
+
+  return complete;
 };
 
 /**
@@ -161,10 +173,10 @@ const DARK_COLORS = {
  * The dark theme with the same tokens as `createTheme`.
  * The colors above are merged with the overrides, so a product can change only the accents
  */
-export const createDarkTheme: CreateTheme = overrides => {
+const buildDark = (overrides?: Input) => {
   const { color, ...rest } = overrides ?? {};
 
-  return createTheme({
+  return build({
     ...rest,
     isDark: true,
     color: {
@@ -174,4 +186,16 @@ export const createDarkTheme: CreateTheme = overrides => {
   });
 };
 
+export const createTheme: CreateTheme = build;
+export const createDarkTheme: CreateTheme = buildDark;
+
+/** @internal Resolve once per Emotion context, including legacy themes with Color instances. */
+export const completeTheme = (input: ThemeInput): UITheme => {
+  const cached = resolved.get(input);
+  if (cached) return cached;
+  const theme = input.isDark ? buildDark(input) : build(input);
+  resolved.set(input, theme);
+
+  return theme;
+};
 export default createTheme;

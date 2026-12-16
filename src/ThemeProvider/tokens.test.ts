@@ -17,11 +17,12 @@ it('merges nested tokens and derives defaults from custom colors', () => {
 });
 it('normalizes and caches themes with old color tokens', () => {
   const legacy = {
-    color: { surface: createTheme().color.surface },
+    color: { surface: createTheme({ color: { surface: '#123456' } }).color.surface },
     shape: { radiusFactor: 0.5 },
-  } as ReturnType<typeof createTheme>;
+  };
   const resolved = resolveTheme(legacy);
   expect(resolved.shape.radius.md).toBe('1em');
+  expect(resolved.color.fieldBackground).toBe(legacy.color.surface);
   expect(resolved.motion.fast).toBe(120);
   expect(resolveTheme(legacy)).toBe(resolved);
 });
