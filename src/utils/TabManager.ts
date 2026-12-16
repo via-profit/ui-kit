@@ -1,3 +1,5 @@
+import { getFocusOrder } from './portals';
+
 type Stack = {
   container: HTMLElement;
   lastIndex: number;
@@ -87,9 +89,7 @@ class TabManager {
       return [];
     }
 
-    const universe = stackElement.container.querySelectorAll<HTMLElement>(
-      'input, button, select, textarea, a[href], [tabindex]',
-    );
+    const universe = getFocusOrder(stackElement.container);
     const list = Array.prototype.filter.call(
       universe,
       (item: HTMLElement) =>

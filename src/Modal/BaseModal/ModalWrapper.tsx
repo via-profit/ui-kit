@@ -126,6 +126,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = props => {
 
       if (
         key === 'escape' &&
+        !event.defaultPrevented &&
         closeOnEscape &&
         isOpenProp &&
         TabManager.isCurrentContainer(containerRef.current)
@@ -137,7 +138,12 @@ const ModalWrapper: React.FC<ModalWrapperProps> = props => {
         }
       }
 
-      if (key === 'tab' && isOpenProp && TabManager.isCurrentContainer(containerRef.current)) {
+      if (
+        key === 'tab' &&
+        !event.defaultPrevented &&
+        isOpenProp &&
+        TabManager.isCurrentContainer(containerRef.current)
+      ) {
         event.preventDefault();
         if (event.shiftKey) {
           TabManager.focusPrev();

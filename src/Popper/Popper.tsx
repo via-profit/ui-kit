@@ -1,3 +1,4 @@
+import { registerPortal } from '../utils/portals';
 import React from 'react';
 import ReactDOM from 'react-dom';
 import Container, { PopperContainerProps, PositionStrategy } from './PopperContainer';
@@ -340,6 +341,13 @@ const Popper: React.ForwardRefRenderFunction<HTMLDivElement, PopperProps> = (pro
     ],
   );
 
+  React.useEffect(() => {
+    const node = popperRef.current;
+    if (domLoaded && canOpen && node && anchorElement && positionStrategy === 'fixed')
+      return registerPortal(node, anchorElement);
+
+    return undefined;
+  }, [popperRef, domLoaded, canOpen, anchorElement, positionStrategy, overridesMap.Container]);
   if (!canOpen) {
     return null;
   }
