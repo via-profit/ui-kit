@@ -4,7 +4,7 @@ import styled from '../ThemeProvider/styled';
 export type SpanProps = React.HTMLAttributes<HTMLSpanElement>;
 
 const Styled = styled.span`
-  font-size: 1em;
+  ${({ theme }) => theme.typography.span}
   color: currentColor;
 `;
 

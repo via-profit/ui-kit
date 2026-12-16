@@ -4,7 +4,7 @@ import styled from '../ThemeProvider/styled';
 import { SwitchProps } from './index';
 import Color from '../Color';
 import useSwitchColor from './useSwitchColor';
-import { elevation } from '../ThemeProvider/tokens';
+import { motionStyles, elevation } from '../ThemeProvider/tokens';
 
 export type SwitchDotProps = React.HTMLAttributes<HTMLSpanElement> & {
   /**
@@ -20,6 +20,7 @@ type StyleProps = {
 };
 
 const ToggleContainer = styled.span<StyleProps>`
+  ${motionStyles}
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -35,12 +36,13 @@ const ToggleContainer = styled.span<StyleProps>`
   z-index: 1;
   color: rgb(255, 255, 255);
   transition:
-    left 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
-    transform 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+    left var(--ui-fast) var(--ui-easing) 0ms,
+    transform var(--ui-fast) var(--ui-easing) 0ms;
   transform: ${({ $checked }) => ($checked ? 'translateX(1.5rem)' : 'translateX(0)')};
 `;
 
 const Dot = styled.span<StyleProps>`
+  ${motionStyles}
   width: 1.4rem;
   height: 1.4rem;
   border-radius: 50%;
@@ -59,7 +61,7 @@ const Dot = styled.span<StyleProps>`
     width: 1.4rem;
     height: 1.4rem;
     border-radius: 50%;
-    transition: all 0.3s ease-out;
+    transition: all var(--ui-slow) var(--ui-easing);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0);
@@ -80,7 +82,7 @@ const Dot = styled.span<StyleProps>`
     width: 1.4rem;
     height: 1.4rem;
     border-radius: 50%;
-    transition: all 0.3s ease-out;
+    transition: all var(--ui-slow) var(--ui-easing);
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%) scale(0);

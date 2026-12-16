@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
+import { motionStyles } from '../../ThemeProvider/tokens';
 import { css } from '@emotion/react';
 
 import ModalInner, { ModalInnerProps } from '../BaseModal/ModalInner';
@@ -109,6 +110,7 @@ const DrawerHandle = styled.div<{ $anchor: AnchorVariant }>`
 `;
 
 const StyledDrawerBottomInner = styled(ModalInner)`
+  ${motionStyles}
   position: fixed;
   margin: 0;
   left: 0;
@@ -122,23 +124,24 @@ const StyledDrawerBottomInner = styled(ModalInner)`
   background-color: ${({ theme }) => theme.color.surface.toString()};
   /* Only the corners facing the page are rounded: the others touch the edge of the window */
   border-radius: 0;
-  border-top-left-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
-  border-top-right-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-top-left-radius: ${({ theme }) => theme.shape.radius.md};
+  border-top-right-radius: ${({ theme }) => theme.shape.radius.md};
   transition:
-    opacity 120ms ease-out,
-    bottom 600ms ease-out;
+    opacity var(--ui-fast) var(--ui-easing),
+    bottom var(--ui-slow) var(--ui-easing);
   ${({ isOpen }) =>
     isOpen &&
     css`
       opacity: 1;
       bottom: 0;
       transition:
-        opacity 100ms ease-out,
-        bottom 240ms ease-out;
+        opacity var(--ui-fast) var(--ui-easing),
+        bottom var(--ui-slow) var(--ui-easing);
     `}
 `;
 
 const StyledDrawerTopInner = styled(ModalInner)`
+  ${motionStyles}
   position: fixed;
   margin: 0;
   left: 0;
@@ -152,23 +155,24 @@ const StyledDrawerTopInner = styled(ModalInner)`
   background-color: ${({ theme }) => theme.color.surface.toString()};
   /* Only the corners facing the page are rounded: the others touch the edge of the window */
   border-radius: 0;
-  border-bottom-left-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
-  border-bottom-right-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-bottom-left-radius: ${({ theme }) => theme.shape.radius.md};
+  border-bottom-right-radius: ${({ theme }) => theme.shape.radius.md};
   transition:
-    top 600ms ease-out,
-    opacity 120ms ease-out;
+    top var(--ui-slow) var(--ui-easing),
+    opacity var(--ui-fast) var(--ui-easing);
   ${({ isOpen }) =>
     isOpen &&
     css`
       opacity: 1;
       top: 0;
       transition:
-        top 240ms ease-out,
-        opacity 100ms ease-out;
+        top var(--ui-slow) var(--ui-easing),
+        opacity var(--ui-fast) var(--ui-easing);
     `}
 `;
 
 const StyledDrawerRightInner = styled(ModalInner)`
+  ${motionStyles}
   position: fixed;
   margin: 0;
   right: -100%;
@@ -182,23 +186,24 @@ const StyledDrawerRightInner = styled(ModalInner)`
   background-color: ${({ theme }) => theme.color.surface.toString()};
   /* Only the corners facing the page are rounded: the others touch the edge of the window */
   border-radius: 0;
-  border-top-left-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
-  border-bottom-left-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-top-left-radius: ${({ theme }) => theme.shape.radius.md};
+  border-bottom-left-radius: ${({ theme }) => theme.shape.radius.md};
   transition:
-    right 600ms ease-out,
-    opacity 120ms ease-out;
+    right var(--ui-slow) var(--ui-easing),
+    opacity var(--ui-fast) var(--ui-easing);
   ${({ isOpen }) =>
     isOpen &&
     css`
       opacity: 1;
       right: 0;
       transition:
-        right 240ms ease-out,
-        opacity 100ms ease-out;
+        right var(--ui-slow) var(--ui-easing),
+        opacity var(--ui-fast) var(--ui-easing);
     `}
 `;
 
 const StyledDrawerLeftInner = styled(ModalInner)`
+  ${motionStyles}
   position: fixed;
   margin: 0;
   left: -100%;
@@ -212,19 +217,19 @@ const StyledDrawerLeftInner = styled(ModalInner)`
   background-color: ${({ theme }) => theme.color.surface.toString()};
   /* Only the corners facing the page are rounded: the others touch the edge of the window */
   border-radius: 0;
-  border-top-right-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
-  border-bottom-right-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-top-right-radius: ${({ theme }) => theme.shape.radius.md};
+  border-bottom-right-radius: ${({ theme }) => theme.shape.radius.md};
   transition:
-    left 600ms ease-out,
-    opacity 120ms ease-out;
+    left var(--ui-slow) var(--ui-easing),
+    opacity var(--ui-fast) var(--ui-easing);
   ${({ isOpen }) =>
     isOpen &&
     css`
       opacity: 1;
       left: 0;
       transition:
-        left 240ms ease-out,
-        opacity 100ms ease-out;
+        left var(--ui-slow) var(--ui-easing),
+        opacity var(--ui-fast) var(--ui-easing);
     `}
 `;
 

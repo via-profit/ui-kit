@@ -2,6 +2,7 @@ import React from 'react';
 import { Global, css } from '@emotion/react';
 
 import { useContext, actionSetState, PORTAL_ID } from './context';
+import { useTheme } from '../../ThemeProvider/useTheme';
 import TabManager from '../../utils/TabManager';
 
 export type ModalWrapperProps = {
@@ -60,6 +61,7 @@ const unlockPageScroll = () => {
 };
 
 const ModalWrapper: React.FC<ModalWrapperProps> = props => {
+  const { motion } = useTheme();
   const { children, isOpen: isOpenProp, autofocus = true } = props;
   const { state, dispatch } = useContext();
   const { closeOnEscape, isMounted, isOpen, destroyTimeout, onRequestClose } = state;
@@ -183,10 +185,13 @@ const ModalWrapper: React.FC<ModalWrapperProps> = props => {
       dispatch(actionSetState({ isMounted: true }));
       lockBody();
 
-      timerRef.current = setTimeout(() => {
-        timerRef.current = null;
-        dispatch(actionSetState({ isOpen: true }));
-      }, 120);
+      timerRef.current = setTimeout(
+        () => {
+          timerRef.current = null;
+          dispatch(actionSetState({ isOpen: true }));
+        },
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : motion.fast,
+      );
 
       return;
     }
@@ -196,11 +201,14 @@ const ModalWrapper: React.FC<ModalWrapperProps> = props => {
      */
     dispatch(actionSetState({ isOpen: false }));
 
-    timerRef.current = setTimeout(() => {
-      timerRef.current = null;
-      unlockBody();
-      dispatch(actionSetState({ isMounted: false }));
-    }, destroyTimeout);
+    timerRef.current = setTimeout(
+      () => {
+        timerRef.current = null;
+        unlockBody();
+        dispatch(actionSetState({ isMounted: false }));
+      },
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 0 : destroyTimeout,
+    );
     // destroyTimeout is read at the moment of closing
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isOpenProp, dispatch, lockBody, unlockBody]);

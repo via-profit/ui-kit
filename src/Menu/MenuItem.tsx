@@ -1,7 +1,7 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
-import { themePadding } from '../ThemeProvider/tokens';
+import { motionStyles, themePadding } from '../ThemeProvider/tokens';
 
 export type MenuItemProps = React.HTMLAttributes<HTMLDivElement> & {
   /**
@@ -26,6 +26,7 @@ export type MenuItemProps = React.HTMLAttributes<HTMLDivElement> & {
 };
 
 const StyledMenuItem = styled.div<{ selected?: boolean; hovered?: boolean }>`
+  ${motionStyles}
   cursor: pointer;
   user-select: none;
   display: flex;
@@ -35,8 +36,8 @@ const StyledMenuItem = styled.div<{ selected?: boolean; hovered?: boolean }>`
 
     return `${y} ${x}`;
   }};
-  transition: all 240ms ease-out;
-  border-radius: ${({ theme }) => theme.shape.radiusFactor}em;
+  transition: all var(--ui-slow) var(--ui-easing);
+  border-radius: ${({ theme }) => theme.shape.radius.sm};
   background-color: ${({ theme, selected, hovered }) => {
     if (selected && hovered) {
       return theme.color.accentPrimary.darken(0.1).toString();

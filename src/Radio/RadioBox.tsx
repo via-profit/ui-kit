@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 
 import Color from '../Color';
 import useRadioColor from './useRadioColor';
-import { themeFocusRing, BORDER_WIDTH } from '../ThemeProvider/tokens';
+import { motionStyles, themeFocusRing, BORDER_WIDTH } from '../ThemeProvider/tokens';
 
 export type RadioBoxProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   /**
@@ -60,6 +60,7 @@ const StyledInput = styled.input<{ $color: Color; $error: boolean }>`
 `;
 
 const Circle = styled.span<CircleProps>`
+  ${motionStyles}
   box-sizing: border-box;
   display: flex;
   align-items: center;
@@ -70,7 +71,7 @@ const Circle = styled.span<CircleProps>`
   border-width: ${BORDER_WIDTH};
   border-style: solid;
   background-color: ${({ theme }) => theme.color.surface.toString()};
-  transition: border-color 150ms ease-out;
+  transition: border-color var(--ui-fast) var(--ui-easing);
   border-color: ${({ theme, $error }) =>
     $error ? theme.color.error.toString() : theme.color.textPrimary.alpha(0.4).toString()};
 
@@ -85,12 +86,13 @@ const Circle = styled.span<CircleProps>`
 `;
 
 const Dot = styled.span<{ $color: Color }>`
+  ${motionStyles}
   width: 50%;
   height: 50%;
   border-radius: 50%;
   background-color: ${({ $color }) => $color.toString()};
   transform: scale(0);
-  transition: transform 150ms ease-out;
+  transition: transform var(--ui-fast) var(--ui-easing);
 `;
 
 /**

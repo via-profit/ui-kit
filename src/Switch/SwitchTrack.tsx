@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 
 import { SwitchProps } from './index';
 import Color from '../Color';
@@ -20,12 +21,13 @@ type StyleProps = {
 };
 
 const Track = styled.span<StyleProps>`
+  ${motionStyles}
   height: 100%;
   width: 100%;
   border-radius: 7px;
   transition:
-    opacity 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms,
-    background-color 150ms cubic-bezier(0.4, 0, 0.2, 1) 0ms;
+    opacity var(--ui-fast) var(--ui-easing) 0ms,
+    background-color var(--ui-fast) var(--ui-easing) 0ms;
   background-color: ${({ $color, $checked, theme }) => {
     switch (true) {
       case $checked:

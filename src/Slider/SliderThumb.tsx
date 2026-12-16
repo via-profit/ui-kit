@@ -6,7 +6,7 @@ import { useTheme } from '../ThemeProvider/useTheme';
 import Color from '../Color';
 import useSliderColor from './useSliderColor';
 import type { SliderOrientation } from './SliderContainer';
-import { themeFocusRing } from '../ThemeProvider/tokens';
+import { motionStyles, themeFocusRing } from '../ThemeProvider/tokens';
 import type { ColorProp } from '../Color';
 
 export type SliderThumbProps = React.HTMLAttributes<HTMLSpanElement> & {
@@ -38,6 +38,7 @@ type StyledProps = {
 };
 
 const Thumb = styled.span<StyledProps>`
+  ${motionStyles}
   position: absolute;
   z-index: 1;
   display: flex;
@@ -49,7 +50,7 @@ const Thumb = styled.span<StyledProps>`
   border-radius: 50%;
   background-color: ${({ $color }) => $color.toString()};
   outline: 0;
-  transition: box-shadow 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  transition: box-shadow var(--ui-fast) var(--ui-easing);
   ${({ $orientation }) =>
     $orientation === 'vertical'
       ? css`

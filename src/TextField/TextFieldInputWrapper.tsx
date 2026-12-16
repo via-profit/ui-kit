@@ -2,7 +2,13 @@ import * as React from 'react';
 import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
 
-import { CONTROL_LINE_HEIGHT, FIELD_TEXT_SCALE, fieldBorder } from '../ThemeProvider/tokens';
+import {
+  fieldHeight,
+  motionStyles,
+  CONTROL_LINE_HEIGHT,
+  FIELD_TEXT_SCALE,
+  fieldBorder,
+} from '../ThemeProvider/tokens';
 
 export type TextFieldInputWrapperProps = React.HTMLAttributes<HTMLDivElement> & {
   readonly error?: boolean;
@@ -19,22 +25,22 @@ const Wrapper = styled.div<{
   $focused?: boolean;
   $disabled?: boolean;
 }>`
+  ${motionStyles}
   display: flex;
+  box-sizing: border-box;
+  min-height: ${({ theme }) => fieldHeight(theme)};
   align-items: stretch;
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-radius: ${({ theme }) => theme.shape.radius.md};
   border: ${fieldBorder(FIELD_TEXT_SCALE)} solid;
   outline: 1px solid transparent;
-  border-color: ${({ theme }) =>
-    theme.isDark
-      ? theme.color.textPrimary.darken(100).toString()
-      : theme.color.textPrimary.lighten(150).toString()};
+  border-color: ${({ theme }) => theme.color.border.toString()};
   width: ${({ $fullWidth }) => ($fullWidth ? '100%' : 'auto')};
   font-size: ${FIELD_TEXT_SCALE}em;
   /* The line of the control: the field has the height of the button */
   line-height: calc(${CONTROL_LINE_HEIGHT} / ${FIELD_TEXT_SCALE});
-  background-color: ${({ theme }) => theme.color.surface.toString()};
+  background-color: ${({ theme }) => theme.color.fieldBackground.toString()};
   color: ${({ theme }) => theme.color.textPrimary.toString()};
-  transition: all 180ms ease-out 0s;
+  transition: all var(--ui-normal) var(--ui-easing) 0s;
 
   ${props =>
     props.$focused &&
@@ -54,7 +60,7 @@ const Wrapper = styled.div<{
   ${props =>
     props.$disabled &&
     css`
-      color: ${props.theme.color.textPrimary.alpha(0.4).toString()};
+      color: ${props.theme.color.textDisabled.toString()};
       cursor: not-allowed;
 
       & input,

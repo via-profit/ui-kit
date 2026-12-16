@@ -1,5 +1,6 @@
 import * as React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 
 import NoSSR from '../NoSSR';
 
@@ -8,19 +9,21 @@ export interface TextFieldErrorTextProps extends React.HTMLAttributes<HTMLDivEle
 }
 
 const ErrorTextContainer = styled.div<{ $maxHeight: 'initial' | number }>`
+  ${motionStyles}
   margin-left: 0.5em;
   max-height: ${({ $maxHeight }) =>
     typeof $maxHeight === 'number' ? `${$maxHeight}px` : $maxHeight};
-  transition: max-height 240ms cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition: max-height var(--ui-slow) var(--ui-easing);
   overflow: hidden;
 `;
 
 const ErrorTextInner = styled.div<{ $error: boolean }>`
+  ${motionStyles}
   color: ${({ theme }) => theme.color.error.toString()};
   font-size: 0.8em;
   transform: translateY(${({ $error }) => ($error ? 0 : '0.2em')});
   opacity: ${({ $error }) => ($error ? 1 : 0)};
-  transition: all 240ms 240ms ease-out;
+  transition: all var(--ui-slow) var(--ui-slow) var(--ui-easing);
 `;
 
 export const TextFieldErrorText = React.forwardRef(

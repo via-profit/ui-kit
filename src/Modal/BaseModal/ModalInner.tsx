@@ -1,7 +1,7 @@
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
 import { css } from '@emotion/react';
-import { elevation } from '../../ThemeProvider/tokens';
+import { motionStyles, elevation } from '../../ThemeProvider/tokens';
 
 export interface ModalInnerProps extends React.HTMLAttributes<HTMLDivElement> {
   /**
@@ -20,6 +20,7 @@ type StyledProps = {
 };
 
 const StyledModalInner = styled.div<StyledProps>`
+  ${motionStyles}
   opacity: 0;
   z-index: ${({ theme }) => theme.zIndex.modal};
   outline: none;
@@ -28,19 +29,19 @@ const StyledModalInner = styled.div<StyledProps>`
   background-color: ${({ theme }) => theme.color.surface.toString()};
   /* the themes made before the modal level keep the popup shadow for the windows */
   box-shadow: ${({ theme }) => elevation(theme, 'modal', theme.elevation.popup)};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-radius: ${({ theme }) => theme.shape.radius.md};
   margin-top: 2em;
   transition:
-    opacity 100ms ease-out,
-    margin-top 240ms ease-out;
+    opacity var(--ui-fast) var(--ui-easing),
+    margin-top var(--ui-slow) var(--ui-easing);
   ${({ $isOpen }) =>
     $isOpen &&
     css`
       margin-top: 0;
       opacity: 1;
       transition:
-        opacity 100ms ease-out,
-        margin-top 240ms ease-out;
+        opacity var(--ui-fast) var(--ui-easing),
+        margin-top var(--ui-slow) var(--ui-easing);
     `}
 `;
 

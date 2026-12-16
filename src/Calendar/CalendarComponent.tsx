@@ -24,6 +24,7 @@ import IconNext, { CalendarIconNextProps } from './CalendarIconNext';
 import WeekDaysBar, { CalendarWeekDaysBarProps, WeekNameLabelFormat } from './CalendarWeekDaysBar';
 import { CalendarValue, useCalendar, Week, WeekDayName } from './use-calendar';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 import { keyframes } from '@emotion/react';
 
 export * from './use-calendar';
@@ -328,11 +329,12 @@ const viewAppear = keyframes`
  * Only the active view is rendered: the hidden views are not focusable and not announced
  */
 const ViewContainer = styled.div`
+  ${motionStyles}
   flex: 1;
   display: flex;
   flex-direction: column;
   min-height: 0;
-  animation: ${viewAppear} 0.2s ease-out;
+  animation: ${viewAppear} var(--ui-normal) var(--ui-easing);
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;

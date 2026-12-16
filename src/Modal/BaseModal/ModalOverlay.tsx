@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
+import { motionStyles } from '../../ThemeProvider/tokens';
 
 export interface ModalOverlayProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'children'> {
   /**
@@ -23,15 +24,13 @@ type StyledProps = {
 };
 
 const StyledModalOverlay = styled.div<StyledProps>`
+  ${motionStyles}
   position: fixed;
   inset: 0;
   z-index: ${({ theme }) => theme.zIndex.modal};
-  background-color: ${({ theme }) =>
-    theme.isDark
-      ? theme.color.backgroundPrimary.darken(30).alpha(0.8).toRgbString()
-      : theme.color.textPrimary.darken(30).alpha(0.8).toRgbString()};
+  background-color: ${({ theme }) => theme.color.overlay.toRgbString()};
   opacity: ${({ $isOpen }) => ($isOpen ? 1 : 0)};
-  transition: opacity 120ms ease-out;
+  transition: opacity var(--ui-fast) var(--ui-easing);
 `;
 
 const ModalOverlay: React.ForwardRefRenderFunction<HTMLDivElement, ModalOverlayProps> = (

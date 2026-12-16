@@ -38,7 +38,7 @@ const StyledAvatarBase = styled(AvatarBase)<StyledProps>`
     switch (variant) {
       case 'rounded':
         return css`
-          border-radius: ${theme.shape.radiusFactor * 0.8}em;
+          border-radius: ${'calc(' + theme.shape.radius.sm + ' * 0.8)'};
         `;
 
       case 'square':

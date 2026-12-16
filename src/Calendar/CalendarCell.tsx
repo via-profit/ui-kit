@@ -51,7 +51,7 @@ const Btn = styled(Button)<{ $fill?: boolean; $isSelected?: boolean }>`
         return theme.color.textPrimary.toString();
     }
   }};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 3}em;
+  border-radius: ${({ theme }) => theme.shape.radius.lg};
   ${({ $fill, theme, $isSelected }) =>
     $fill &&
     !$isSelected &&
@@ -61,7 +61,7 @@ const Btn = styled(Button)<{ $fill?: boolean; $isSelected?: boolean }>`
       color: ${theme.color.accentPrimaryContrast.toString()};
       &:before {
         position: absolute;
-        border-radius: ${theme.shape.radiusFactor * 0.8}em;
+        border-radius: ${'calc(' + theme.shape.radius.sm + ' * 0.8)'};
         inset: 0.6em;
         content: '';
         background-color: ${theme.color.accentPrimary.alpha(0.9).toString()};

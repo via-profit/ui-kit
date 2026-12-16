@@ -1,7 +1,8 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
 
-import { ToastCardProps, TOAST_ANIMATION_MS } from './ToastCard';
+import useTheme from '../ThemeProvider/useTheme';
+import { ToastCardProps } from './ToastCard';
 import { ToastIconProps } from './ToastIcon';
 import { ToastCloseButtonProps } from './ToastCloseButton';
 import { ToastActionProps } from './ToastAction';
@@ -79,6 +80,7 @@ const getAutoClose = (autoClose: ToastAutoClose, type: ToastType): number | fals
 };
 
 const ToastItem: React.FC<ToastItemProps> = props => {
+  const { motion } = useTheme();
   const { toast, position, defaults, components, isWindowFocused } = props;
   const {
     toastId,
@@ -141,12 +143,12 @@ const ToastItem: React.FC<ToastItemProps> = props => {
       return undefined;
     }
 
-    const timer = setTimeout(() => toastStore.remove(toastId), TOAST_ANIMATION_MS);
+    const timer = setTimeout(() => toastStore.remove(toastId), motion.normal);
 
     return () => {
       clearTimeout(timer);
     };
-  }, [isClosing, toastId]);
+  }, [isClosing, toastId, motion.normal]);
 
   const handleClick: React.MouseEventHandler<HTMLDivElement> = event => {
     onClick?.(event);

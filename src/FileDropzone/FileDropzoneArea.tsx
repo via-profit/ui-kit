@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 import { css } from '@emotion/react';
 
 export type FileDropzoneAreaProps = React.HTMLAttributes<HTMLDivElement> & {
@@ -19,12 +20,13 @@ const StyledArea = styled.div<{
   readonly $filled: boolean;
   readonly $disabled: boolean;
 }>`
+  ${motionStyles}
   box-sizing: border-box;
   display: flex;
   width: 100%;
   min-height: 6.5em;
   padding: 1em;
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 1.6}em;
+  border-radius: ${({ theme }) => 'calc(' + theme.shape.radius.md + ' * 0.8)'};
   border: 1px ${({ $filled }) => ($filled ? 'solid' : 'dashed')}
     ${({ theme, $active }) =>
       ($active ? theme.color.accentPrimary : theme.color.textSecondary.alpha(0.45)).toString()};
@@ -35,8 +37,8 @@ const StyledArea = styled.div<{
     ).toString()};
   color: ${({ theme }) => theme.color.textPrimary.toString()};
   transition:
-    border-color 120ms ease-out,
-    background-color 120ms ease-out;
+    border-color var(--ui-fast) var(--ui-easing),
+    background-color var(--ui-fast) var(--ui-easing);
 
   ${({ $filled, $disabled, theme }) =>
     !$filled &&

@@ -43,10 +43,7 @@ const StyledSelectboxButton = styled(Button)<StyleProps>`
   &:hover {
     box-shadow: none;
   }
-  border-color: ${({ theme }) =>
-    theme.isDark
-      ? theme.color.textPrimary.darken(100).toString()
-      : theme.color.textPrimary.lighten(150).toString()};
+  border-color: ${({ theme }) => theme.color.border.toString()};
   ${props =>
     props.$error &&
     css`
@@ -56,6 +53,9 @@ const StyledSelectboxButton = styled(Button)<StyleProps>`
         border-color: ${props.theme.color.error.lighten(0.6).toString()};
       }
     `}
+  &:disabled {
+    color: ${({ theme }) => theme.color.textDisabled.toString()};
+  }
   transition: none;
 `;
 

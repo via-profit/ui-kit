@@ -4,7 +4,7 @@ import { css } from '@emotion/react';
 
 import Color from '../Color';
 import useCheckboxColor from './useCheckboxColor';
-import { themeFocusRing, BORDER_WIDTH } from '../ThemeProvider/tokens';
+import { motionStyles, themeFocusRing, BORDER_WIDTH } from '../ThemeProvider/tokens';
 
 export type CheckboxBoxProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type'> & {
   /**
@@ -53,6 +53,7 @@ const StyledInput = styled.input`
 `;
 
 const Square = styled.span<SquareProps>`
+  ${motionStyles}
   box-sizing: border-box;
   display: flex;
   width: 100%;
@@ -60,10 +61,10 @@ const Square = styled.span<SquareProps>`
   border-width: ${BORDER_WIDTH};
   border-style: solid;
   /* Scaled down: the square is small, the full radius would turn it into a circle */
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 0.6}em;
+  border-radius: ${({ theme }) => 'calc(' + theme.shape.radius.sm + ' * 0.6)'};
   background-color: ${({ theme }) => theme.color.surface.toString()};
   color: ${({ $color }) => $color.toString()};
-  transition: border-color 150ms ease-out;
+  transition: border-color var(--ui-fast) var(--ui-easing);
   border-color: ${({ theme, $color, $active, $error }) => {
     switch (true) {
       case $error:

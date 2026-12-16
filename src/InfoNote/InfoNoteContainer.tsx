@@ -34,7 +34,7 @@ const StyledContainer = styled.div<{ readonly $variant: InfoNoteVariant }>`
   line-height: 1.4;
   overflow-wrap: break-word;
   color: ${({ theme }) => theme.color.textPrimary.toString()};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 1.6}em;
+  border-radius: ${({ theme }) => 'calc(' + theme.shape.radius.md + ' * 0.8)'};
   border-left: 3px solid ${({ theme, $variant }) => variantColor(theme, $variant).toString()};
   background-color: ${({ theme, $variant }) =>
     variantColor(theme, $variant)

@@ -22,7 +22,7 @@ const StyledSurfaceContainer = styled.div<StyledProps>`
   background: ${({ theme }) => theme.color.surface.toString()};
   color: ${({ theme }) => theme.color.textPrimary.toString()};
   box-shadow: ${({ theme }) => elevation(theme, 'surface')};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor}em;
+  border-radius: ${({ theme }) => theme.shape.radius.sm};
   font-size: 1em;
 
   ${({ $rounded }) =>

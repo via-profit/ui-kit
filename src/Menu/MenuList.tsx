@@ -3,7 +3,7 @@ import styled from '../ThemeProvider/styled';
 
 import { AnchorPos } from '../Popper';
 import { css } from '@emotion/react';
-import { elevation } from '../ThemeProvider/tokens';
+import { motionStyles, elevation } from '../ThemeProvider/tokens';
 
 export interface MenuListProps extends React.HTMLAttributes<HTMLDivElement> {
   readonly isOpen: boolean;
@@ -21,12 +21,13 @@ const StyledMenuList = styled.div<{
   $maxWidth?: number | string;
   $maxHeight?: number | string;
 }>`
+  ${motionStyles}
   display: flex;
   flex-direction: column;
-  transition: opacity 120ms ease-out;
+  transition: opacity var(--ui-fast) var(--ui-easing);
   opacity: ${props => (props.$isOpen ? 1 : 0)};
   background-color: ${({ theme }) => theme.color.surface.toString()};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-radius: ${({ theme }) => theme.shape.radius.md};
   box-shadow: ${({ theme }) => elevation(theme, 'popup')};
 
   ${({ $maxWidth }) => {

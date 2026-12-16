@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 import { css, keyframes } from '@emotion/react';
 
 export type SkeletonVariant = 'text' | 'rect' | 'circle' | 'pill';
@@ -52,6 +53,7 @@ const StyledSkeleton = styled.span<{
   readonly $width: string;
   readonly $height: string;
 }>`
+  ${motionStyles}
   display: block;
   flex-shrink: 0;
   width: ${({ $width }) => $width};
@@ -59,10 +61,12 @@ const StyledSkeleton = styled.span<{
   height: ${({ $height }) => $height};
   border-radius: ${({ theme, $variant }) =>
     $variant === 'circle' || $variant === 'pill'
-      ? '999em'
-      : `${theme.shape.radiusFactor * ($variant === 'rect' ? 1.5 : 0.75)}em`};
+      ? theme.shape.radius.full
+      : $variant === 'rect'
+        ? 'calc(' + theme.shape.radius.md + ' * 0.75)'
+        : 'calc(' + theme.shape.radius.sm + ' * 0.75)'};
   background-color: ${({ theme }) => theme.color.textPrimary.alpha(0.08).toString()};
-  animation: ${pulse} 1.6s ease-in-out infinite;
+  animation: ${pulse} calc(var(--ui-slow) * 20 / 3) ease-in-out infinite;
 
   ${({ $variant, $height }) =>
     $variant === 'circle' &&

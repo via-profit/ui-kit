@@ -2,7 +2,7 @@ import React from 'react';
 import styled from '../ThemeProvider/styled';
 
 import Chevron from './Chevron';
-import { themeFocusRing, themePadding } from '../ThemeProvider/tokens';
+import { motionStyles, themeFocusRing, themePadding } from '../ThemeProvider/tokens';
 
 export type AccordionHeaderProps = React.HTMLAttributes<HTMLDivElement> & {
   readonly isOpen: boolean;
@@ -72,10 +72,11 @@ const HeaderCell = styled.span`
 const StyledChevron = styled(Chevron, { shouldForwardProp: p => p[0] !== '$' })<{
   readonly $isOpen: boolean;
 }>`
+  ${motionStyles}
   flex-shrink: 0;
   color: ${({ theme }) => theme.color.accentSecondary.toString()};
   transform: ${({ $isOpen }) => (!$isOpen ? 'rotate(180deg)' : 'rotate(0)')};
-  transition: transform 0.3s ease-out;
+  transition: transform var(--ui-slow) var(--ui-easing);
 `;
 
 const AccordionHeader: React.ForwardRefRenderFunction<HTMLDivElement, AccordionHeaderProps> = (

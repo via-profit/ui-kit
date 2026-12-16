@@ -4,7 +4,7 @@ import styled from '../ThemeProvider/styled';
 export type StrongProps = React.HTMLAttributes<HTMLElement>;
 
 const Styled = styled.strong`
-  font-size: 1em;
+  ${({ theme }) => theme.typography.strong}
   color: currentColor;
 `;
 

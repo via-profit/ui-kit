@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 
 export type CheckboxIconProps = React.HTMLAttributes<HTMLSpanElement> & {
   readonly checked: boolean;
@@ -21,23 +22,25 @@ const IconWrapper = styled.span`
 `;
 
 const Check = styled.svg<StyleProps>`
+  ${motionStyles}
   position: absolute;
   font-size: 0.7em;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
   transform: scale(${({ $visible }) => ($visible ? 1 : 0.5)});
   transition:
-    opacity 150ms ease-out,
-    transform 150ms ease-out;
+    opacity var(--ui-fast) var(--ui-easing),
+    transform var(--ui-fast) var(--ui-easing);
 `;
 
 const Dash = styled.span<StyleProps>`
+  ${motionStyles}
   position: absolute;
   width: 0.6em;
   height: 0.15em;
   border-radius: 0.1em;
   background-color: currentColor;
   opacity: ${({ $visible }) => ($visible ? 1 : 0)};
-  transition: opacity 150ms ease-out;
+  transition: opacity var(--ui-fast) var(--ui-easing);
 `;
 
 /**

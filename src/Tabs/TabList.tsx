@@ -21,7 +21,7 @@ const ScrollButton = styled.button<{ $allowMobile: boolean }>`
   justify-content: center;
   padding: 0;
   border: 0;
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-radius: ${({ theme }) => theme.shape.radius.md};
   background: none;
   color: ${({ theme }) => theme.color.textSecondary.toString()};
   font: inherit;
@@ -86,7 +86,7 @@ const StyledList = styled.div<{
             max-width: 100%;
           `}
           padding: 0.25em;
-          border-radius: ${theme.shape.radiusFactor * 2.5}em;
+          border-radius: ${'calc(' + theme.shape.radius.md + ' * 1.25)'};
           background-color: ${theme.color.textPrimary.alpha(0.05).toString()};
         `
       : $orientation === 'vertical'

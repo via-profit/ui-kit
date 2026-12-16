@@ -6,6 +6,7 @@ import H2, { H2Props } from './H2';
 export type SectionTitleProps = H2Props;
 
 const Title = styled(H2)`
+  ${({ theme }) => theme.typography.sectionTitle}
   justify-content: center;
   display: flex;
   text-align: center;

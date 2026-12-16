@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 
 export type HintPopoverButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
@@ -8,6 +9,7 @@ export type HintPopoverButtonProps = React.ButtonHTMLAttributes<HTMLButtonElemen
  * in a colored header of the dialog
  */
 const StyledButton = styled.button`
+  ${motionStyles}
   box-sizing: content-box;
   display: inline-flex;
   align-items: center;
@@ -25,8 +27,8 @@ const StyledButton = styled.button`
   cursor: pointer;
   vertical-align: middle;
   transition:
-    opacity 120ms ease-out,
-    background-color 120ms ease-out;
+    opacity var(--ui-fast) var(--ui-easing),
+    background-color var(--ui-fast) var(--ui-easing);
 
   &:hover,
   &:focus-visible,

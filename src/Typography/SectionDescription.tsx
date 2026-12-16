@@ -3,6 +3,7 @@ import styled from '../ThemeProvider/styled';
 import Paragraph from './Paragraph';
 
 const SectionDescription = styled(Paragraph)`
+  ${({ theme }) => theme.typography.sectionDescription}
   display: flex;
   justify-content: center;
   text-align: center;

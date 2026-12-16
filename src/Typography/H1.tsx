@@ -4,8 +4,7 @@ import styled from '../ThemeProvider/styled';
 export type H1Props = React.HTMLAttributes<HTMLHeadingElement>;
 
 const Styled = styled.h1`
-  font-size: 2em;
-  font-weight: 700;
+  ${({ theme }) => theme.typography.h1}
   color: currentColor;
 `;
 

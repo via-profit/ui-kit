@@ -1,4 +1,5 @@
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 import { keyframes } from '@emotion/react';
 
 import type { Size } from '../ThemeProvider/size';
@@ -32,6 +33,7 @@ const spin = keyframes`
  * A span, so the spinner can be placed inside phrasing content (e.g. a button)
  */
 const SpinnerCircle = styled.span<{ readonly $size: string }>`
+  ${motionStyles}
   display: block;
   box-sizing: border-box;
   width: ${({ $size }) => $size};
@@ -41,7 +43,7 @@ const SpinnerCircle = styled.span<{ readonly $size: string }>`
     ${({ theme }) => theme.color.surface.darken(30).toString()};
   border-top-color: ${({ theme }) => theme.color.accentPrimary.toString()};
   border-radius: 50%;
-  animation: ${spin} 0.8s linear infinite;
+  animation: ${spin} calc(var(--ui-slow) * 10 / 3) linear infinite;
 `;
 
 export default SpinnerCircle;

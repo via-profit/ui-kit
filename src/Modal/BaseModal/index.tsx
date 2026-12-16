@@ -7,6 +7,7 @@ import Inner, { ModalInnerProps } from './ModalInner';
 import InnerContainer, { ModalInnerContainerProps } from './ModalInnerContainer';
 import ModalWrapper from './ModalWrapper';
 import RenderModal from './RenderModal';
+import { useTheme } from '../../ThemeProvider/useTheme';
 import NoSSR from '../../NoSSR';
 
 export interface BaseModalProps {
@@ -67,6 +68,7 @@ export interface BaseModalOverrides {
 }
 
 const BaseModal: React.FC<BaseModalProps> = props => {
+  const { motion } = useTheme();
   const {
     isOpen,
     children,
@@ -74,7 +76,7 @@ const BaseModal: React.FC<BaseModalProps> = props => {
     autofocus = true,
     closeOnOverlayClick = defaultState.closeOnOverlayClick,
     closeOnEscape = defaultState.closeOnEscape,
-    destroyTimeout = defaultState.destroyTimeout,
+    destroyTimeout = motion.slow,
     onRequestClose,
   } = props;
   const [domLoaded, setDomLoaded] = React.useState(false);

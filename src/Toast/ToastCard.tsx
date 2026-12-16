@@ -45,7 +45,7 @@ const StyledCard = styled.div<{ $position: ToastPosition; $isClosing: boolean }>
 
     return `calc(${y} * 0.75) ${x}`;
   }};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 1.5}em;
+  border-radius: ${({ theme }) => 'calc(' + theme.shape.radius.md + ' * 0.75)'};
   border: 1px solid ${({ theme }) => theme.color.textPrimary.alpha(0.08).toString()};
   background-color: ${({ theme }) => theme.color.surface.toString()};
   color: ${({ theme }) => theme.color.textPrimary.toString()};
@@ -54,7 +54,7 @@ const StyledCard = styled.div<{ $position: ToastPosition; $isClosing: boolean }>
   line-height: 1.4;
   pointer-events: auto;
   overflow-wrap: anywhere;
-  ${({ $position, $isClosing }) => {
+  ${({ $position, $isClosing, theme }) => {
     const hidden = css`
       opacity: 0;
       transform: ${getOffset($position)};
@@ -67,7 +67,7 @@ const StyledCard = styled.div<{ $position: ToastPosition; $isClosing: boolean }>
     const exit = keyframes`from { ${shown.styles} } to { ${hidden.styles} }`;
 
     return css`
-      animation: ${$isClosing ? exit : enter} ${TOAST_ANIMATION_MS}ms cubic-bezier(0.2, 0, 0, 1)
+      animation: ${$isClosing ? exit : enter} ${theme.motion.normal}ms ${theme.motion.easing}
         forwards;
     `;
   }}

@@ -16,7 +16,7 @@ const StyledAccordionContainer = styled.div<StyledProps>`
   flex-direction: column;
   background: ${({ theme }) => theme.color.surface.toString()};
   color: ${({ theme }) => theme.color.textPrimary.toString()};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor}em;
+  border-radius: ${({ theme }) => theme.shape.radius.sm};
   font-size: 1em;
   position: relative;
   margin-top: 1px;

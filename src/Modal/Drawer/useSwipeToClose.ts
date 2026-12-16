@@ -1,3 +1,4 @@
+import useTheme from '../../ThemeProvider/useTheme';
 import React from 'react';
 
 import type { AnchorVariant } from './DrawerInner';
@@ -19,8 +20,6 @@ const SLOP = 6;
 // The drawer is closed when dragged by this part of its size or thrown faster than this
 const CLOSE_RATIO = 0.25;
 const CLOSE_VELOCITY = 0.5; // px per ms
-
-const RETURN_TRANSITION = 'transform 240ms ease-out';
 
 type Mode = 'idle' | 'pending' | 'drag' | 'scroll';
 
@@ -140,6 +139,7 @@ const canScrollWithGesture = (
  * (and the pointer cancelled), so the native `touchmove` is prevented while the drawer is dragged
  */
 const useSwipeToClose = (options: UseSwipeToCloseOptions) => {
+  const { motion } = useTheme();
   const { elementRef, enabled, isOpen, anchor, onClose } = options;
   const stateRef = React.useRef<GestureState>({ ...initialState });
 
@@ -318,9 +318,9 @@ const useSwipeToClose = (options: UseSwipeToCloseOptions) => {
         return;
       }
 
-      setOffset(0, RETURN_TRANSITION);
+      setOffset(0, 'transform ' + motion.slow + 'ms ' + motion.easing);
     },
-    [anchor, elementRef, onClose, setOffset],
+    [anchor, elementRef, onClose, setOffset, motion],
   );
 
   const onPointerUp = React.useCallback(

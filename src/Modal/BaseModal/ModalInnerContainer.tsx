@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../../ThemeProvider/styled';
+import { motionStyles } from '../../ThemeProvider/tokens';
 import { css } from '@emotion/react';
 
 export interface ModalInnerContainerProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -19,12 +20,13 @@ type StyledProps = {
 };
 
 const StyledModalInnerContainer = styled.div<StyledProps>`
+  ${motionStyles}
   opacity: 0;
   z-index: ${({ theme }) => theme.zIndex.modal};
   position: fixed;
   inset: 0;
   outline: none;
-  transition: opacity 100ms ease-out;
+  transition: opacity var(--ui-fast) var(--ui-easing);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -35,7 +37,7 @@ const StyledModalInnerContainer = styled.div<StyledProps>`
     $isOpen &&
     css`
       opacity: 1;
-      transition: opacity 100ms ease-out;
+      transition: opacity var(--ui-fast) var(--ui-easing);
     `}
 `;
 

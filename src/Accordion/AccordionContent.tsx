@@ -1,6 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
-import { themePadding } from '../ThemeProvider/tokens';
+import { motionStyles, themePadding } from '../ThemeProvider/tokens';
 
 export type AccordionContentProps = React.HTMLAttributes<HTMLDivElement> & {
   readonly noPadding?: boolean;
@@ -16,12 +16,13 @@ type StyleProps = {
  * `visibility: hidden` of the collapsed content removes it from the tab order and the accessibility tree
  */
 const StyledAccordionContent = styled.div<StyleProps>`
+  ${motionStyles}
   display: grid;
   grid-template-rows: ${({ $isOpen }) => ($isOpen ? '1fr' : '0fr')};
   visibility: ${({ $isOpen }) => ($isOpen ? 'visible' : 'hidden')};
   transition:
-    grid-template-rows 0.3s ease-out,
-    visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : '0.3s')};
+    grid-template-rows var(--ui-slow) var(--ui-easing),
+    visibility 0s linear ${({ $isOpen }) => ($isOpen ? '0s' : 'var(--ui-slow)')};
 `;
 
 const Clip = styled.div`

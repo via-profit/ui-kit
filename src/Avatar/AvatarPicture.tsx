@@ -62,7 +62,7 @@ const Picture = styled.picture<{ $variant: AvatarPictureProps['variant'] }>`
     switch ($variant) {
       case 'rounded':
         return css`
-          border-radius: ${theme.shape.radiusFactor * 0.8}em;
+          border-radius: ${'calc(' + theme.shape.radius.sm + ' * 0.8)'};
           overflow: hidden;
         `;
 

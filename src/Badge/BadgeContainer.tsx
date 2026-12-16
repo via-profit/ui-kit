@@ -4,7 +4,7 @@ import { css, Theme } from '@emotion/react';
 import { useTheme } from '../ThemeProvider/useTheme';
 
 import Color from '../Color';
-import { themeFocusRing, BORDER_WIDTH } from '../ThemeProvider/tokens';
+import { motionStyles, themeFocusRing, BORDER_WIDTH } from '../ThemeProvider/tokens';
 import type { ColorProp } from '../Color';
 
 export type BadgeContainerProps = React.HTMLAttributes<HTMLSpanElement> & {
@@ -103,13 +103,14 @@ const getSoftColors = (color: BadgeContainerProps['color'], theme: Theme) => {
 };
 
 const StyledBadge = styled.span<StyledProps>`
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  ${motionStyles}
+  border-radius: ${({ theme }) => theme.shape.radius.md};
   font-size: 1em;
   border-width: 0;
   outline-style: solid;
   outline-color: transparent;
   outline-width: 0.14em;
-  transition: all 180ms ease-out 0s;
+  transition: all var(--ui-normal) var(--ui-easing) 0s;
   background: none;
   display: inline-flex;
   align-items: center;

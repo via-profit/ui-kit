@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 
 export type SelectboxChevronIconProps = React.SVGProps<SVGSVGElement> & {
   readonly isOpen: boolean;
@@ -10,8 +11,9 @@ type StyledSVGProps = {
 };
 
 const StyledSVG = styled.svg<StyledSVGProps>`
+  ${motionStyles}
   transform: rotateZ(${({ $isOpen }) => ($isOpen ? 90 : 0)}deg);
-  transition: transform 100ms ease-out;
+  transition: transform var(--ui-fast) var(--ui-easing);
 `;
 
 const SelectboxChevronIcon: React.ForwardRefRenderFunction<

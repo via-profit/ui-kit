@@ -11,7 +11,7 @@ const StyledCalendarPaper = styled.div`
   flex-direction: column;
   justify-content: stretch;
   background-color: ${({ theme }) => theme.color.surface.toString()};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor}em;
+  border-radius: ${({ theme }) => theme.shape.radius.sm};
   box-shadow: ${({ theme }) => elevation(theme, 'popup')};
 `;
 

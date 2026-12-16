@@ -2,7 +2,7 @@ import React from 'react';
 import styled from '../ThemeProvider/styled';
 import { keyframes } from '@emotion/react';
 
-import { elevation } from '../ThemeProvider/tokens';
+import { motionStyles, elevation } from '../ThemeProvider/tokens';
 
 export type HintPopoverContainerProps = React.HTMLAttributes<HTMLDivElement>;
 
@@ -18,6 +18,7 @@ const appear = keyframes`
 `;
 
 const StyledContainer = styled.div`
+  ${motionStyles}
   box-sizing: border-box;
   max-width: 22em;
   padding: 0.7em 0.9em;
@@ -29,9 +30,9 @@ const StyledContainer = styled.div`
   overflow-wrap: break-word;
   color: ${({ theme }) => theme.color.textPrimary.toString()};
   background-color: ${({ theme }) => theme.color.surface.toString()};
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 1.6}em;
+  border-radius: ${({ theme }) => 'calc(' + theme.shape.radius.md + ' * 0.8)'};
   box-shadow: ${({ theme }) => elevation(theme, 'popup')};
-  animation: ${appear} 120ms ease-out;
+  animation: ${appear} var(--ui-fast) var(--ui-easing);
 
   & p {
     margin: 0 0 0.5em;

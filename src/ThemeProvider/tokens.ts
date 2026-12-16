@@ -76,8 +76,7 @@ export const FIELD_TEXT_SCALE = 0.9;
 /**
  * The height of the one-line control: the icon buttons are squares of this size
  */
-export const controlHeight = (theme: Theme) =>
-  `calc(${CONTROL_LINE_HEIGHT} + 2 * ${theme.padding.control.y} + 2 * ${CONTROL_BORDER})`;
+export const controlHeight = (theme: Theme) => theme.sizes.control;
 
 /**
  * The border of the field: the border of the buttons in the `em` of the field with the font size `fontScale`
@@ -103,3 +102,23 @@ export const themePadding = (theme: Theme, kind: ThemePadding, fontScale = 1) =>
     ? { y, x }
     : { y: `calc(${y} / ${fontScale})`, x: `calc(${x} / ${fontScale})` };
 };
+
+/** Local variables are also available to pseudo elements and nested Emotion rules. */
+export const motionStyles = ({ theme }: { theme: Theme }) => css`
+  --ui-fast: ${theme.motion.fast}ms;
+  --ui-normal: ${theme.motion.normal}ms;
+  --ui-slow: ${theme.motion.slow}ms;
+  --ui-easing: ${theme.motion.easing};
+  @media (prefers-reduced-motion: reduce) {
+    &,
+    &::before,
+    &::after {
+      transition: none !important;
+      animation: none !important;
+    }
+  }
+`;
+
+// Fields use smaller local em units. Absolute lengths and rem remain unchanged.
+export const fieldHeight = (theme: Theme) =>
+  controlHeight(theme).replace(/(\d*\.?\d+)em\b/g, (_, n) => Number(n) / FIELD_TEXT_SCALE + 'em');

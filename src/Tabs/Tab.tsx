@@ -5,7 +5,7 @@ import { css, Theme } from '@emotion/react';
 import Color from '../Color';
 import Badge from '../Badge';
 import { TAB_SIZES, TabsOrientation, TabsSize, TabsVariant, useTabsContext } from './context';
-import { themeFocusRing } from '../ThemeProvider/tokens';
+import { motionStyles, themeFocusRing } from '../ThemeProvider/tokens';
 
 export type TabProps = Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, 'value'> & {
   /**
@@ -47,7 +47,7 @@ const underlineStyles = ({
           border-radius: 2px;
           background-color: ${$color.toString()};
           transform: scaleY(${$selected ? 1 : 0});
-          transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+          transition: transform var(--ui-normal) var(--ui-easing);
         }
         &:hover:not(:disabled) {
           background-color: ${theme.color.textPrimary.alpha(0.05).toString()};
@@ -61,7 +61,7 @@ const underlineStyles = ({
           inset: 0.2em 0 0.3em 0;
           z-index: -1;
           border-radius: inherit;
-          transition: background-color 150ms ease-out;
+          transition: background-color var(--ui-fast) var(--ui-easing);
         }
         &:hover:not(:disabled)::before {
           background-color: ${theme.color.textPrimary.alpha(0.05).toString()};
@@ -76,7 +76,7 @@ const underlineStyles = ({
           border-radius: 2px;
           background-color: ${$color.toString()};
           transform: scaleX(${$selected ? 1 : 0});
-          transition: transform 200ms cubic-bezier(0.4, 0, 0.2, 1);
+          transition: transform var(--ui-normal) var(--ui-easing);
         }
       `;
 
@@ -93,6 +93,7 @@ const segmentedStyles = ({ theme, $color, $selected }: StyledProps & { theme: Th
 `;
 
 const StyledTab = styled.button<StyledProps>`
+  ${motionStyles}
   --tab-x: ${({ $size }) => TAB_SIZES[$size].x};
   position: relative;
   /* The own stacking context: the hover background lies under the text, over the panel */
@@ -107,7 +108,7 @@ const StyledTab = styled.button<StyledProps>`
   margin: 0;
   padding: ${({ $size }) => `${TAB_SIZES[$size].y} var(--tab-x)`};
   border: 0;
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  border-radius: ${({ theme }) => theme.shape.radius.md};
   background: none;
   font: inherit;
   font-size: ${({ $size }) => TAB_SIZES[$size].fontSize};
@@ -118,8 +119,8 @@ const StyledTab = styled.button<StyledProps>`
   color: ${({ theme, $color, $selected }) =>
     $selected ? $color.darken(20).toString() : theme.color.textSecondary.toString()};
   transition:
-    color 150ms ease-out,
-    background-color 150ms ease-out;
+    color var(--ui-fast) var(--ui-easing),
+    background-color var(--ui-fast) var(--ui-easing);
   ${({ $fullWidth }) =>
     $fullWidth &&
     css`

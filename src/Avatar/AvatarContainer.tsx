@@ -1,5 +1,6 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
+import { motionStyles } from '../ThemeProvider/tokens';
 import type { Size } from '../ThemeProvider/size';
 import type { ColorProp } from '../Color';
 
@@ -39,12 +40,13 @@ type StyledProps = {
 };
 
 const StyledAvatar = styled.span<StyledProps>`
+  ${motionStyles}
   font-size: 1em;
   border-width: 0;
   outline-style: solid;
   outline-color: transparent;
   outline-width: 0.14em;
-  transition: all 180ms ease-out 0s;
+  transition: all var(--ui-normal) var(--ui-easing) 0s;
   background: none;
   position: relative;
   width: ${({ $size }) => $size};

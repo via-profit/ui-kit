@@ -1,10 +1,11 @@
 import React from 'react';
 import styled from '../ThemeProvider/styled';
-import { themeFocusRing } from '../ThemeProvider/tokens';
+import { motionStyles, themeFocusRing } from '../ThemeProvider/tokens';
 
 export type ToastCloseButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement>;
 
 const StyledButton = styled.button`
+  ${motionStyles}
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -20,8 +21,8 @@ const StyledButton = styled.button`
   opacity: 0.55;
   cursor: pointer;
   transition:
-    opacity 150ms ease-out,
-    background-color 150ms ease-out;
+    opacity var(--ui-fast) var(--ui-easing),
+    background-color var(--ui-fast) var(--ui-easing);
 
   &:hover {
     opacity: 1;

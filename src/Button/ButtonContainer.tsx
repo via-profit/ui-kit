@@ -2,6 +2,7 @@ import React from 'react';
 import styled from '../ThemeProvider/styled';
 import { css, Theme } from '@emotion/react';
 import {
+  motionStyles,
   themeFocusRing,
   controlHeight,
   CONTROL_BORDER,
@@ -59,8 +60,10 @@ const buttonPadding = ({ theme, $variant, $group }: StyledProps & { readonly the
 };
 
 const StyledButton = styled.button<StyledProps>`
-  border-radius: ${({ theme }) => theme.shape.radiusFactor * 2}em;
+  ${motionStyles}
+  border-radius: ${({ theme }) => theme.shape.radius.md};
   padding: ${buttonPadding};
+  min-height: ${({ theme }) => theme.sizes.control};
   line-height: ${CONTROL_LINE_HEIGHT};
   cursor: ${({ disabled }) => (disabled ? 'default' : 'pointer')};
   font-size: 1em;
@@ -75,8 +78,8 @@ const StyledButton = styled.button<StyledProps>`
    * makes the button grow for a moment when the variant changes (the border width changes by whole pixels)
    */
   transition-property: color, background-color, border-color, box-shadow, outline-color;
-  transition-duration: 180ms;
-  transition-timing-function: ease-out;
+  transition-duration: var(--ui-normal);
+  transition-timing-function: var(--ui-easing);
   background: none;
   display: inline-flex;
   align-items: center;
@@ -97,7 +100,7 @@ const StyledButton = styled.button<StyledProps>`
       box-sizing: border-box;
       width: ${controlHeight(theme)};
       height: ${controlHeight(theme)};
-      border-radius: ${theme.shape.radiusFactor * 3}em;
+      border-radius: ${theme.shape.radius.lg};
     `}
   ${({ $variant, $group, color, disabled, theme }) =>
     $variant && buttonVariantStyles({ variant: $variant, color, disabled, group: $group, theme })}
