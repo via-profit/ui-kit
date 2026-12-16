@@ -9,6 +9,7 @@ import ExampleConfirmBox from '~/examples/modal/ExampleConfirmBox';
 import ExampleMessageBox from '~/examples/modal/ExampleMessageBox';
 import ExampleModalDrawerOverview from '~/examples/modal/ExampleModalDrawerOverview';
 import ExampleModalDrawerSwipe from '~/examples/modal/ExampleModalDrawerSwipe';
+import ExampleModalNested from '~/examples/modal/ExampleModalNested';
 import ExampleModalOverrides from '~/examples/modal/ExampleModalOverrides';
 
 /**
@@ -24,6 +25,7 @@ const ModalOverview: React.FC<DocPageProps> = props => (
       ExampleMessageBox,
       ExampleModalDrawerOverview,
       ExampleModalDrawerSwipe,
+      ExampleModalNested,
       ExampleModalOverrides,
     }}
   />

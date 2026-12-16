@@ -8,6 +8,7 @@
 - [Подтверждение](#подтверждение)
 - [Сообщение](#сообщение)
 - [Боковая панель](#боковая-панель)
+- [Окна друг над другом](#окна-друг-над-другом)
 - [Закрытие свайпом](#закрытие-свайпом)
 - [Поведение](#поведение)
 - [Переопределение](#переопределение)
@@ -210,6 +211,72 @@ _Пример использования:_
 ```
 
 <ExampleModalDrawerOverview />
+
+## Окна друг над другом
+
+Окна можно открывать одно из другого. В окне можно открыть следующее, а в нём — ещё одно: <kbd>Esc</kbd> и клик по фону закрывают только верхнее окно, а после его закрытия фокус возвращается в предыдущее.
+
+В примере ниже боковая панель открывает диалог, а диалог — подтверждение. У каждого окна своё состояние, поэтому чтобы закрыть все сразу, нужно сбросить все три.
+
+_Пример использования:_
+
+```tsx
+import React from 'react';
+import Modal from '@via-profit/ui-kit/Modal';
+import Button from '@via-profit/ui-kit/Button';
+
+const Example: React.FC = () => {
+  const [isDrawerOpen, setIsDrawerOpen] = React.useState(false);
+  const [isDialogOpen, setIsDialogOpen] = React.useState(false);
+  const [isConfirmOpen, setIsConfirmOpen] = React.useState(false);
+
+  return (
+    <>
+      <Button onClick={() => setIsDrawerOpen(true)}>Открыть панель</Button>
+
+      <Modal
+        variant="drawer"
+        anchor="right"
+        isOpen={isDrawerOpen}
+        header="Боковая панель"
+        showCloseButton
+        onRequestClose={() => setIsDrawerOpen(false)}
+      >
+        <p>Панель открывается первой.</p>
+        <Button onClick={() => setIsDialogOpen(true)}>Открыть диалог</Button>
+      </Modal>
+
+      <Modal variant="dialog" isOpen={isDialogOpen} onRequestClose={() => setIsDialogOpen(false)}>
+        <h3>Диалог поверх панели</h3>
+        <p>Esc или клик по фону закрывает только этот диалог — панель остаётся открытой.</p>
+        <Button color="primary" onClick={() => setIsConfirmOpen(true)}>
+          Открыть подтверждение
+        </Button>
+      </Modal>
+
+      <Modal
+        variant="confirm-box"
+        isOpen={isConfirmOpen}
+        header="Закрыть все окна?"
+        confirmButtonLabel="Закрыть всё"
+        dismissButtonLabel="Назад"
+        onRequestYes={() => {
+          setIsConfirmOpen(false);
+          setIsDialogOpen(false);
+          setIsDrawerOpen(false);
+        }}
+        onRequestClose={() => setIsConfirmOpen(false)}
+      >
+        Подтверждение открыто поверх диалога и боковой панели.
+      </Modal>
+    </>
+  );
+};
+
+export default Example;
+```
+
+<ExampleModalNested />
 
 ## Закрытие свайпом
 
