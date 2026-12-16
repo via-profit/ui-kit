@@ -1,3 +1,4 @@
+import { useFormField, FormFieldHint, type FormFieldHintProps } from '../FormField/control';
 import useOpenState, { type OpenStateProps } from '../utils/useOpenState';
 import * as React from 'react';
 
@@ -90,6 +91,7 @@ export interface SelectboxProps<T, Multiple extends boolean | undefined = undefi
    * Text or ReactNode to show in error element\
    * Will be displayed only if the `error` property is true
    */
+  readonly hint?: React.ReactNode;
   readonly errorText?: React.ReactNode;
 
   /**
@@ -213,6 +215,7 @@ export interface SelectboxOverrides {
   /**
    * Component for display error text
    */
+  readonly Hint?: React.ComponentType<FormFieldHintProps & React.RefAttributes<HTMLDivElement>>;
   readonly ErrorText?: React.ComponentType<
     TextFieldErrorTextProps & React.RefAttributes<HTMLDivElement>
   >;
@@ -296,6 +299,7 @@ const Selectbox = React.forwardRef(
       requiredAsterisk,
       error,
       errorText,
+      hint,
       notSetLabel = 'Not set',
       autoFlip = true,
       positionStrategy,
@@ -363,14 +367,14 @@ const Selectbox = React.forwardRef(
     );
 
     // useId is stable between server and client renders
-    const generatedID = React.useId();
-    const inputID = typeof id === 'string' ? id : generatedID;
-    const errorTextID = `${inputID}-error`;
-    // The button is the native control of the selectbox: describe it by the error text while shown
-    const describedBy =
-      [nativeButtonProps['aria-describedby'], error && errorText ? errorTextID : null]
-        .filter(Boolean)
-        .join(' ') || undefined;
+    const { inputID, hintID, errorTextID, hasHint, describedBy } = useFormField({
+      id,
+      hint,
+      error,
+      errorText,
+      'aria-describedby': nativeButtonProps['aria-describedby'],
+    });
+    const Hint = overrides?.Hint ?? FormFieldHint;
 
     const renderButtonContent = React.useCallback((): React.ReactNode => {
       if (
@@ -511,6 +515,7 @@ const Selectbox = React.forwardRef(
             {renderButtonContent()}
           </overridesMap.Button>
         </overridesMap.ButtonWrapper>
+        {hasHint && <Hint id={hintID}>{hint}</Hint>}
         <overridesMap.ErrorText id={errorTextID} error={error}>
           {errorText}
         </overridesMap.ErrorText>

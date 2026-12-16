@@ -1,3 +1,4 @@
+import { useFormField, FormFieldHint, type FormFieldHintProps } from '../FormField/control';
 import * as React from 'react';
 
 import Container, { TextFieldContainerProps } from '../TextField/TextFieldContainer';
@@ -24,6 +25,7 @@ export interface TextAreaProps extends React.TextareaHTMLAttributes<HTMLTextArea
    * Text or ReactNode to show in error element\
    * Will be displayed only if the `error` property is true
    */
+  readonly hint?: React.ReactNode;
   readonly errorText?: React.ReactNode;
 
   /**
@@ -70,6 +72,7 @@ export interface TextAreaOverrides {
   /**
    * Component for display error text
    */
+  readonly Hint?: React.ComponentType<FormFieldHintProps & React.RefAttributes<HTMLDivElement>>;
   readonly ErrorText?: React.ComponentType<
     TextFieldErrorTextProps & React.RefAttributes<HTMLDivElement>
   >;
@@ -116,6 +119,7 @@ const TextArea: React.ForwardRefRenderFunction<HTMLDivElement, TextAreaProps> = 
     label,
     id,
     errorText,
+    hint,
     className,
     style,
     endIcon,
@@ -130,14 +134,14 @@ const TextArea: React.ForwardRefRenderFunction<HTMLDivElement, TextAreaProps> = 
 
   const [focused, setFocused] = React.useState(false);
   // useId is stable between server and client renders
-  const generatedID = React.useId();
-  const inputID = typeof id === 'string' ? id : generatedID;
-  const errorTextID = `${inputID}-error`;
-  // The native error is described by the text under the field: only while the error is shown
-  const describedBy =
-    [nativeInputProps['aria-describedby'], error && errorText ? errorTextID : null]
-      .filter(Boolean)
-      .join(' ') || undefined;
+  const { inputID, hintID, errorTextID, hasHint, describedBy } = useFormField({
+    id,
+    hint,
+    error,
+    errorText,
+    'aria-describedby': nativeInputProps['aria-describedby'],
+  });
+  const Hint = overrides?.Hint ?? FormFieldHint;
 
   const inputChange: React.ChangeEventHandler<HTMLTextAreaElement> = React.useCallback(
     event => {
@@ -237,6 +241,7 @@ const TextArea: React.ForwardRefRenderFunction<HTMLDivElement, TextAreaProps> = 
           <overridesMap.IconWrapper position="end">{endIcon}</overridesMap.IconWrapper>
         )}
       </overridesMap.InputWrapper>
+      {hasHint && <Hint id={hintID}>{hint}</Hint>}
       <overridesMap.ErrorText id={errorTextID} error={error}>
         {errorText}
       </overridesMap.ErrorText>

@@ -1,3 +1,4 @@
+import { useFormField, FormFieldHint, type FormFieldHintProps } from '../FormField/control';
 import * as React from 'react';
 
 import Container, { TextFieldContainerProps } from './TextFieldContainer';
@@ -32,6 +33,7 @@ export interface TextFieldProps extends React.InputHTMLAttributes<HTMLInputEleme
    * Text or ReactNode to show in error element\
    * Will be displayed only if the `error` property is true
    */
+  readonly hint?: React.ReactNode;
   readonly errorText?: React.ReactNode;
 
   /**
@@ -76,6 +78,7 @@ export interface TextFieldOverrides {
   /**
    * Component for display error text
    */
+  readonly Hint?: React.ComponentType<FormFieldHintProps & React.RefAttributes<HTMLDivElement>>;
   readonly ErrorText?: React.ComponentType<
     TextFieldErrorTextProps & React.RefAttributes<HTMLDivElement>
   >;
@@ -133,6 +136,7 @@ const TextField = React.forwardRef(
       label,
       id,
       errorText,
+      hint,
       className,
       style,
       endIcon,
@@ -147,14 +151,14 @@ const TextField = React.forwardRef(
 
     const [focused, setFocused] = React.useState(false);
     // useId is stable between server and client renders
-    const generatedID = React.useId();
-    const inputID = typeof id === 'string' ? id : generatedID;
-    const errorTextID = `${inputID}-error`;
-    // The native error is described by the text under the field: only while the error is shown
-    const describedBy =
-      [nativeInputProps['aria-describedby'], error && errorText ? errorTextID : null]
-        .filter(Boolean)
-        .join(' ') || undefined;
+    const { inputID, hintID, errorTextID, hasHint, describedBy } = useFormField({
+      id,
+      hint,
+      error,
+      errorText,
+      'aria-describedby': nativeInputProps['aria-describedby'],
+    });
+    const Hint = overrides?.Hint ?? FormFieldHint;
 
     const inputChange: React.ChangeEventHandler<HTMLInputElement> = React.useCallback(
       event => {
@@ -266,6 +270,7 @@ const TextField = React.forwardRef(
           />
           {hasEndIcon && renderIcon('end', endIcon)}
         </overridesMap.InputWrapper>
+        {hasHint && <Hint id={hintID}>{hint}</Hint>}
         <overridesMap.ErrorText id={errorTextID} error={error}>
           {errorText}
         </overridesMap.ErrorText>

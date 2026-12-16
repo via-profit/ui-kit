@@ -226,6 +226,7 @@ const DatePicker: React.FC<DatePickerProps> = props => {
     const {
       Input: _Input,
       ErrorText: _ErrorText,
+      Hint: _Hint,
       IconWrapper: _IconWrapper,
       InputWrapper: _InputWrapper,
       Label: _Label,
@@ -242,9 +243,10 @@ const DatePicker: React.FC<DatePickerProps> = props => {
       return undefined;
     }
 
-    const { Input, ErrorText, IconWrapper, InputWrapper, Label, Asterisk, Container } = overrides;
+    const { Input, ErrorText, Hint, IconWrapper, InputWrapper, Label, Asterisk, Container } =
+      overrides;
 
-    return { Input, ErrorText, IconWrapper, InputWrapper, Label, Asterisk, Container };
+    return { Input, ErrorText, Hint, IconWrapper, InputWrapper, Label, Asterisk, Container };
   }, [overrides]);
 
   const isControlled = typeof value !== 'undefined';
