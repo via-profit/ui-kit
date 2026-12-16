@@ -17,6 +17,8 @@ export type ButtonContainerProps = React.ButtonHTMLAttributes<HTMLButtonElement>
    * You can pass the primary, default, secondary name of the colors or your specified color value
    */
   readonly color?: ColorProp;
+  readonly loading?: boolean;
+  readonly fullWidth?: boolean;
 
   /**
    * If true, then expect SVG icon as children. The button will be rendered as icon button
@@ -42,6 +44,8 @@ export type ButtonContainerProps = React.ButtonHTMLAttributes<HTMLButtonElement>
 };
 
 type StyledProps = {
+  readonly $loading?: boolean;
+  readonly $fullWidth?: boolean;
   readonly color?: ButtonContainerProps['color'];
   readonly iconOnly?: ButtonContainerProps['iconOnly'];
   readonly $variant?: ButtonVariant;
@@ -61,6 +65,9 @@ const buttonPadding = ({ theme, $variant, $group }: StyledProps & { readonly the
 
 const StyledButton = styled.button<StyledProps>`
   ${motionStyles}
+  ${({ $loading }) => $loading && { position: 'relative' }}
+ ${({ $fullWidth, iconOnly }) =>
+    $fullWidth && !iconOnly && { width: '100%', justifyContent: 'center' }}
   border-radius: ${({ theme }) => theme.shape.radius.md};
   padding: ${buttonPadding};
   min-height: ${({ theme }) => theme.sizes.control};
@@ -111,10 +118,13 @@ const ButtonContainer: React.ForwardRefRenderFunction<HTMLButtonElement, ButtonC
   props,
   ref,
 ) => {
-  const { children, iconOnly, variant, groupOrientation, ...nativeProps } = props;
+  const { children, iconOnly, loading, fullWidth, variant, groupOrientation, ...nativeProps } =
+    props;
 
   return (
     <StyledButton
+      $loading={loading}
+      $fullWidth={fullWidth}
       iconOnly={iconOnly}
       $variant={variant}
       $group={groupOrientation}

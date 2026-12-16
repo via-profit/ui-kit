@@ -1,3 +1,5 @@
+import styled from '../ThemeProvider/styled';
+import Spinner, { SpinnerProps } from '../LoadingIndicator/Spinner';
 import React from 'react';
 
 import IconWrapper, { ButtonIconWrapperProps } from './ButtonIconWrapper';
@@ -59,10 +61,14 @@ export interface ButtonBaseProps extends Omit<ButtonNativeProps, 'color'> {
   /**
    * Overridable components map
    */
+  readonly loading?: boolean;
+  readonly loadingText?: React.ReactNode;
+  readonly fullWidth?: boolean;
   readonly overrides?: ButtonBaseOverrides;
 }
 
 export interface ButtonBaseOverrides {
+  readonly Spinner?: React.ComponentType<SpinnerProps & React.RefAttributes<HTMLSpanElement>>;
   /**
    * Element container
    */
@@ -84,12 +90,34 @@ export interface ButtonBaseOverrides {
   >;
 }
 
+const Busy = styled.span<{ $center: boolean }>`
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  inset-block: 0;
+  inset-inline-start: 0;
+  width: ${({ $center }) => ($center ? '100%' : '1em')};
+  overflow: hidden;
+`;
+const BusyText = styled.span`
+  font-size: 0.86em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+`;
 const ButtonBase: React.ForwardRefRenderFunction<HTMLButtonElement, ButtonBaseProps> = (
   props,
   ref,
 ) => {
   const {
     children,
+    loading = false,
+    loadingText,
+    fullWidth,
+    onClick,
+    disabled,
     startIcon,
     endIcon,
     color,
@@ -102,6 +130,7 @@ const ButtonBase: React.ForwardRefRenderFunction<HTMLButtonElement, ButtonBasePr
   } = props;
   const overridesMap = React.useMemo(
     () => ({
+      Spinner: overrides?.Spinner || Spinner,
       TextWrapper: overrides?.TextWrapper || TextWrapper,
       IconWrapper: overrides?.IconWrapper || IconWrapper,
       Container: overrides?.Container || Container,
@@ -123,10 +152,25 @@ const ButtonBase: React.ForwardRefRenderFunction<HTMLButtonElement, ButtonBasePr
     }
   }, [isIconOnlyWithIcons]);
 
+  const replace = loading && (loadingText != null || Boolean(iconOnly));
+  const hidden = replace ? { opacity: 0 } : undefined;
+
   return (
     <overridesMap.Container
       type={typeof type === 'undefined' ? 'button' : type}
       {...nativeProps}
+      fullWidth={fullWidth}
+      loading={loading}
+      disabled={loading || disabled}
+      aria-busy={loading || nativeProps['aria-busy']}
+      onClick={
+        loading
+          ? event => {
+              event.preventDefault();
+              event.stopPropagation();
+            }
+          : onClick
+      }
       color={color}
       iconOnly={iconOnly}
       variant={variant}
@@ -134,12 +178,32 @@ const ButtonBase: React.ForwardRefRenderFunction<HTMLButtonElement, ButtonBasePr
       ref={ref}
     >
       {typeof startIcon !== 'undefined' && startIcon !== null && (
-        <overridesMap.IconWrapper position="start">{startIcon}</overridesMap.IconWrapper>
+        <overridesMap.IconWrapper
+          style={hidden}
+          aria-hidden={replace || undefined}
+          position="start"
+        >
+          {startIcon}
+        </overridesMap.IconWrapper>
       )}
 
-      <overridesMap.TextWrapper iconOnly={iconOnly}>{children}</overridesMap.TextWrapper>
+      <overridesMap.TextWrapper
+        aria-hidden={(replace && !iconOnly) || undefined}
+        style={hidden}
+        iconOnly={iconOnly}
+      >
+        {children}
+      </overridesMap.TextWrapper>
       {typeof endIcon !== 'undefined' && endIcon !== null && (
-        <overridesMap.IconWrapper position="end">{endIcon}</overridesMap.IconWrapper>
+        <overridesMap.IconWrapper style={hidden} aria-hidden={replace || undefined} position="end">
+          {endIcon}
+        </overridesMap.IconWrapper>
+      )}
+      {loading && (
+        <Busy $center={replace}>
+          <overridesMap.Spinner aria-hidden size="0.8em" fill={false} />
+          {!iconOnly && loadingText != null && <BusyText>{loadingText}</BusyText>}
+        </Busy>
       )}
     </overridesMap.Container>
   );
