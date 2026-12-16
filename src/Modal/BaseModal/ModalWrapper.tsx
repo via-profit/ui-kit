@@ -3,6 +3,7 @@ import { Global, css } from '@emotion/react';
 
 import { useContext, actionSetState, PORTAL_ID } from './context';
 import { useTheme } from '../../ThemeProvider/useTheme';
+import { hasOpenPopover } from '../../utils/portals';
 import TabManager from '../../utils/TabManager';
 
 export type ModalWrapperProps = {
@@ -128,6 +129,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = props => {
         key === 'escape' &&
         !event.defaultPrevented &&
         closeOnEscape &&
+        !hasOpenPopover(containerRef.current) &&
         isOpenProp &&
         TabManager.isCurrentContainer(containerRef.current)
       ) {

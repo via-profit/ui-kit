@@ -3,7 +3,8 @@ import Popper, { PopperProps } from '../Popper';
 import ClickOutside from '../ClickOutside';
 import styled from '../ThemeProvider/styled';
 import { elevation, useTheme } from '../ThemeProvider';
-import { containsTarget } from '../utils/portals';
+import TabManager from '../utils/TabManager';
+import { containsTarget, tabThroughPopover } from '../utils/portals';
 
 export type PopoverContainerProps = React.HTMLAttributes<HTMLDivElement> & {
   readonly noPadding?: boolean;
@@ -97,7 +98,15 @@ const Popover = React.forwardRef<HTMLDivElement, PopoverProps>(function Popover(
     lastAnchor.current = anchorElement;
     const doc = anchorElement.ownerDocument;
     const key = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || !root.current) return;
+      if (event.defaultPrevented || !root.current) return;
+      const modal = TabManager.getTopOfTheStack().stackElement?.container;
+      if (modal && !containsTarget(modal, root.current)) return;
+      if (event.key === 'Tab' && !modal) {
+        tabThroughPopover(event, root.current, anchorElement);
+
+        return;
+      }
+      if (event.key !== 'Escape') return;
       const popups = doc.querySelectorAll('[data-ui-popover]');
       if (popups[popups.length - 1] !== root.current) return;
       if (

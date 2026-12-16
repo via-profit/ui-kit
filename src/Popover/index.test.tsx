@@ -43,3 +43,32 @@ it('includes the popup in modal tab order and dismisses it alone', async () => {
   fireEvent.mouseDown(screen.getByText('After'));
   expect(screen.queryByText('One')).toBeNull();
 });
+
+it('bridges the trigger, panel and the next page control outside a modal', () => {
+  function Example() {
+    const [anchor, setAnchor] = React.useState<HTMLButtonElement | null>(null);
+
+    return (
+      <>
+        <button type="button" ref={setAnchor}>
+          Open
+        </button>
+        <Popover anchorElement={anchor} isOpen onRequestClose={() => undefined}>
+          <button type="button">Inside</button>
+        </Popover>
+        <button type="button">After</button>
+      </>
+    );
+  }
+  render(<Example />);
+  const trigger = screen.getByText('Open');
+  const inside = screen.getByText('Inside');
+  trigger.focus();
+  fireEvent.keyDown(trigger, { key: 'Tab' });
+  expect(document.activeElement).toBe(inside);
+  fireEvent.keyDown(inside, { key: 'Tab', shiftKey: true });
+  expect(document.activeElement).toBe(trigger);
+  fireEvent.keyDown(trigger, { key: 'Tab' });
+  fireEvent.keyDown(inside, { key: 'Tab' });
+  expect(document.activeElement).toBe(screen.getByText('After'));
+});
