@@ -87,7 +87,7 @@ const ModalWrapper: React.FC<ModalWrapperProps> = props => {
         TabManager.unregisterContainer(container, autofocus);
       }
     };
-  }, [isOpen, autofocus]);
+  }, [isOpen, autofocus, isMounted]);
 
   const lockBody = React.useCallback(() => {
     if (!bodyLockedRef.current) {

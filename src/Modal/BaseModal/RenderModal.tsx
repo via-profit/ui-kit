@@ -6,6 +6,7 @@ import Inner, { ModalInnerProps } from './ModalInner';
 import InnerContainer, { ModalInnerContainerProps } from './ModalInnerContainer';
 
 interface RenderModalProps {
+  readonly renderInner?: (props: ModalInnerProps) => React.ReactNode;
   readonly children: React.ReactNode | readonly React.ReactNode[];
   readonly overrides: {
     readonly Overlay?: React.ComponentType<ModalOverlayProps & React.RefAttributes<HTMLDivElement>>;
@@ -17,7 +18,7 @@ interface RenderModalProps {
 }
 
 const RenderModal: React.FC<RenderModalProps> = props => {
-  const { children, overrides, ...restProps } = props;
+  const { children, overrides, renderInner, ...restProps } = props;
   const { state } = useContext();
   const { isOpen, closeOnOverlayClick, onRequestClose } = state;
 
@@ -46,12 +47,16 @@ const RenderModal: React.FC<RenderModalProps> = props => {
       {React.useMemo(
         () => (
           <overridesMap.InnerContainer isOpen={isOpen} onRequestClose={onRequestClose}>
-            <overridesMap.Inner isOpen={isOpen} onRequestClose={onRequestClose}>
-              {children}
-            </overridesMap.Inner>
+            {renderInner ? (
+              renderInner({ children, isOpen, onRequestClose })
+            ) : (
+              <overridesMap.Inner isOpen={isOpen} onRequestClose={onRequestClose}>
+                {children}
+              </overridesMap.Inner>
+            )}
           </overridesMap.InnerContainer>
         ),
-        [children, isOpen, overridesMap, onRequestClose],
+        [children, isOpen, overridesMap, onRequestClose, renderInner],
       )}
     </>
   );

@@ -67,10 +67,13 @@ export interface BaseModalOverrides {
   >;
 }
 
-const BaseModal: React.FC<BaseModalProps> = props => {
+const BaseModal: React.FC<
+  BaseModalProps & Pick<React.ComponentProps<typeof RenderModal>, 'renderInner'>
+> = props => {
   const { motion } = useTheme();
   const {
     isOpen,
+    renderInner,
     children,
     overrides,
     autofocus = true,
@@ -130,7 +133,9 @@ const BaseModal: React.FC<BaseModalProps> = props => {
             }}
           >
             <ModalWrapper isOpen={isOpen} autofocus={autofocus} destroyTimeout={destroyTimeout}>
-              <RenderModal overrides={overridesMap}>{children}</RenderModal>
+              <RenderModal renderInner={renderInner} overrides={overridesMap}>
+                {children}
+              </RenderModal>
             </ModalWrapper>
           </ContextProvider>,
           portalEl,
