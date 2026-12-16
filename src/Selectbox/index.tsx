@@ -485,7 +485,7 @@ const Selectbox = React.forwardRef(
     );
 
     return (
-      <overridesMap.Container>
+      <overridesMap.Container style={fullWidth ? { width: '100%', minWidth: 0 } : undefined}>
         {label != null && (
           <overridesMap.Label {...labelProps}>
             {label}

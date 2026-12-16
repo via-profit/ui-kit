@@ -27,6 +27,7 @@ type StyleProps = {
 
 const StyledSelectboxButton = styled(Button)<StyleProps>`
   flex: 1;
+  min-width: 0;
   padding: ${({ theme }) => {
     const { y, x } = fieldPadding(theme, FIELD_TEXT_SCALE);
 
@@ -62,6 +63,7 @@ const StyledSelectboxButton = styled(Button)<StyleProps>`
 // The value has the size of the text in the fields, so the selectbox has the height of the TextField
 const StyledButtonTextWrapper = styled(ButtonTextWrapper)`
   flex: 1;
+  min-width: 0;
   font-size: 1em;
 `;
 

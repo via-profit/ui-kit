@@ -14,7 +14,7 @@ const Wrapper = styled.div<{
   $error?: boolean;
 }>`
   ${motionStyles}
-  min-width: 16em;
+  min-width: ${({ $fullWidth }) => ($fullWidth ? '0' : '16em')};
   font-size: ${FIELD_TEXT_SCALE}em;
   text-align: left;
   max-width: ${({ $fullWidth }) => ($fullWidth ? '100%' : '16em')};
@@ -34,7 +34,7 @@ const SelectboxButtonWrapper: React.ForwardRefRenderFunction<
   HTMLDivElement,
   SelectboxButtonWrapperProps
 > = (props, ref) => {
-  const { fullWidth, children, error, ...nativeProps } = props;
+  const { fullWidth, children, error, isOpen: _isOpen, ...nativeProps } = props;
 
   return (
     <Wrapper {...nativeProps} $fullWidth={Boolean(fullWidth)} $error={error} ref={ref}>

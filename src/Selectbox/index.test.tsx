@@ -74,3 +74,17 @@ describe('Selectbox', () => {
     expect(screen.getByRole('button').textContent).toBe('two');
   });
 });
+
+it('allows a full width button to shrink while retaining the fixed width default', () => {
+  const field = (fullWidth: boolean) => (
+    <Selectbox fullWidth={fullWidth} items={items} selectedItemToString={selectedItemToString}>
+      {() => <span />}
+    </Selectbox>
+  );
+  const { rerender } = render(field(false));
+  const wrapper = screen.getByRole('button').parentElement!;
+  expect(getComputedStyle(wrapper).minWidth).toBe('16em');
+  rerender(field(true));
+  expect(parseFloat(getComputedStyle(wrapper).minWidth)).toBe(0);
+  expect(getComputedStyle(wrapper).width).toBe('100%');
+});
