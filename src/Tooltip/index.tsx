@@ -118,7 +118,7 @@ const isHoverPointer = (event: React.PointerEvent) => event.pointerType !== 'tou
 const isFocusVisible = (element: Element) => {
   try {
     return element.matches(':focus-visible');
-  } catch (err) {
+  } catch {
     // Old browsers without :focus-visible
     return true;
   }

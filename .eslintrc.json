@@ -4,8 +4,7 @@
     "plugin:@typescript-eslint/recommended",
     "plugin:prettier/recommended",
     "plugin:promise/recommended",
-    "plugin:react/recommended",
-    "plugin:react-hooks/recommended"
+    "plugin:react/recommended"
   ],
   "parser": "@typescript-eslint/parser",
   "plugins": [
@@ -13,7 +12,8 @@
     "eslint-plugin-prettier",
     "eslint-plugin-import",
     "eslint-plugin-promise",
-    "eslint-plugin-react"
+    "eslint-plugin-react",
+    "react-hooks"
   ],
   "root": true,
   "env": {
@@ -58,9 +58,11 @@
     "@typescript-eslint/no-redeclare": [
       "error"
     ],
-    "@typescript-eslint/no-empty-interface": [
+    "@typescript-eslint/no-empty-object-type": [
       "off"
     ],
+    "react-hooks/rules-of-hooks": "error",
+    "react-hooks/exhaustive-deps": "warn",
     "no-new-func": "error",
     "no-multi-str": "error",
     "no-new-wrappers": "error",
@@ -142,8 +144,10 @@
         "requireStringLiterals": true
       }
     ],
-     "quotes": ["warn", "single"],
-    // Expected blank line before return statement
+    "quotes": [
+      "warn",
+      "single"
+    ],
     "padding-line-between-statements": [
       "warn",
       {
@@ -262,12 +266,12 @@
         "ignore": []
       }
     ],
-    "prettier/prettier":  [
-  "warn",
-  {
-    "endOfLine": "auto"
-  }
-]
+    "prettier/prettier": [
+      "warn",
+      {
+        "endOfLine": "auto"
+      }
+    ]
   },
   "settings": {
     "react": {

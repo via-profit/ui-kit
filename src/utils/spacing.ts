@@ -7,7 +7,6 @@ import type { ThemeSpacing } from '../ThemeProvider';
  * or a number of pixels
  */
 // `string & {}` keeps the autocomplete of the scale steps while any string is allowed
-// eslint-disable-next-line @typescript-eslint/ban-types
 export type Spacing = ThemeSpacing | (string & {}) | number;
 
 /**

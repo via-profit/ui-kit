@@ -122,7 +122,7 @@ const build = (overrides?: Input): UITheme => {
       try {
         theme.color[colorName] =
           colorValue instanceof Color ? colorValue : Color.fromString(colorValue);
-      } catch (error) {
+      } catch {
         // A broken custom color must not break the whole theme: keep the default one and warn
         const fallback = defaultColors[colorName as keyof typeof defaultColors];
 

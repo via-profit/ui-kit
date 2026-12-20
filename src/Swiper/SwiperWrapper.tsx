@@ -33,7 +33,6 @@ export const StyledWrapper = styled.div<{ $draggable: boolean; $vertical: boolea
 const SwiperWrapper = React.forwardRef(
   (props: SwiperWrapperProps, ref: React.ForwardedRef<HTMLDivElement>) => {
     // slidesPerView is for the overrides only, it is not a DOM attribute
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
     const { children, draggable, slidesPerView, vertical = false, ...restProps } = props;
 
     return (
