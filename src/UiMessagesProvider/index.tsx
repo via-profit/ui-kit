@@ -23,6 +23,9 @@ export const defaultMessages = {
   pagination: 'Pagination',
   scrollTabsBack: 'Scroll tabs backward',
   scrollTabsForward: 'Scroll tabs forward',
+  quantity: 'Quantity',
+  increase: 'Increase',
+  decrease: 'Decrease',
 };
 export type UiMessages = Readonly<typeof defaultMessages>;
 export interface UiMessagesProviderProps {

@@ -36,6 +36,8 @@ const docPages: Readonly<Record<string, () => Promise<DocPageModule>>> = {
     import(/* webpackChunkName: "doc-page-form-field" */ '~/pages/Docs/FormField/FormFieldOverview'),
   'form-section': () =>
     import(/* webpackChunkName: "doc-page-form-section" */ '~/pages/Docs/FormSection/FormSectionOverview'),
+  'quantity-selector': () =>
+    import(/* webpackChunkName: "doc-page-quantity-selector" */ '~/pages/Docs/QuantitySelector/QuantitySelectorOverview'),
   'date-range-picker': () =>
     import(/* webpackChunkName: "doc-page-date-range-picker" */ '~/pages/Docs/DateRangePicker/DateRangePickerOverview'),
   'ui-messages-provider': () =>
