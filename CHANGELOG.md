@@ -2,6 +2,14 @@
 
 Все заметные изменения пакета `@via-profit/ui-kit`. Формат основан на [Keep a Changelog](https://keepachangelog.com/ru/1.1.0/), версии следуют [семантическому версионированию](https://semver.org/lang/ru/).
 
+## Не выпущено
+
+## 0.16.0 — 2026-12-20
+
+### Добавлено
+
+- **QuantitySelector**: выбор числового значения кнопками «−» и «+», ручным вводом, длительным удержанием с ускорением, клавиатурными сокращениями и колесом мыши. Компонент оформлен темой ui-kit, использует общую шкалу размеров `Size`, подписи через `UiMessagesProvider` (`quantity`, `increase`, `decrease`) и свойство `overrides` для частей `Container`, `DecreaseButton`, `IncreaseButton`, `Value`, `Input` и `LiveRegion`. Документация — `docs/quantity-selector`, живые примеры на сайте.
+
 ## 0.15.0 — 2026-12-04
 
 ### Добавлено
