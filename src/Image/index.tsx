@@ -14,27 +14,31 @@ const Img = styled.img`
 
 const Image: React.ForwardRefRenderFunction<HTMLImageElement, ImageProps> = (props, ref) => {
   const { src, thumb, ...otherProps } = props;
-  const srcRef = React.useRef<string | null>(null);
-  const [currentSrc, setSrc] = React.useState(typeof thumb === 'string' ? thumb : src);
-  const isMountedRef = React.useRef(true);
+  const thumbSrc = typeof thumb === 'string' ? thumb : null;
+  const [loaded, setLoaded] = React.useState<{
+    readonly src: string;
+    readonly thumb: string;
+  } | null>(null);
 
   React.useEffect(() => {
-    isMountedRef.current = true;
-    if (typeof thumb === 'string' && srcRef.current !== thumb) {
-      srcRef.current = thumb;
+    if (thumbSrc === null) return undefined;
 
-      const imageElement = new window.Image();
-      imageElement.onload = () => {
-        if (isMountedRef.current) {
-          setSrc(src);
-        }
-      };
+    let cancelled = false;
+    const imageElement = new window.Image();
+    imageElement.onload = () => {
+      if (!cancelled) setLoaded({ src, thumb: thumbSrc });
+    };
+    imageElement.src = src;
 
-      imageElement.src = src;
-    }
-  }, [src, thumb]);
+    return () => {
+      cancelled = true;
+    };
+  }, [src, thumbSrc]);
 
-  React.useEffect(() => () => void (isMountedRef.current = false), []);
+  // Without a thumbnail the full image follows `src` immediately. The thumbnail stays on screen
+  // only until the current full image is loaded: a new file replaces the old one at once.
+  const currentSrc =
+    thumbSrc !== null && (loaded?.src !== src || loaded.thumb !== thumbSrc) ? thumbSrc : src;
 
   return <Img src={currentSrc} {...otherProps} ref={ref} />;
 };
