@@ -411,6 +411,17 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
           forViewportCheck: true,
         });
 
+        // Top/bottom poppers can shift horizontally without crossing their anchor.
+        // Check the adjusted position so a viewport-edge anchor does not reject
+        // both sides and fall back to a vertically clamped, overlapping menu.
+        // Do not shift left/right placements along their main axis: they must flip.
+        if (placement.startsWith('top') || placement.startsWith('bottom')) {
+          viewportStyle.left = Math.max(
+            viewportMargin,
+            Math.min(viewportStyle.left, window.innerWidth - popperRect.width - viewportMargin),
+          );
+        }
+
         if (!checkIfViewportFits(viewportStyle, popperRect)) {
           return null;
         }
@@ -571,6 +582,7 @@ export const usePopper = (props: UsePopperProps): UsePopperResult => {
       clampPopperToContainer,
       placementsOrder,
       alternativePlacements,
+      viewportMargin,
     ],
   );
 
