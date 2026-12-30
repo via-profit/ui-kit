@@ -46,6 +46,9 @@ export type TabsProps = Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 
   /** Horizontal overflow can be scrolled. Default: true */
   readonly scrollable?: boolean;
 
+  /** Enable mouse drag scrolling on horizontal overflow. Default: true */
+  readonly dragToScroll?: boolean;
+
   /** Show scroll buttons on overflow, always, or never. Default: 'auto' */
   readonly scrollButtons?: 'auto' | boolean;
 
@@ -99,6 +102,7 @@ const Tabs: React.ForwardRefRenderFunction<HTMLDivElement, TabsProps> = (props, 
     activation = 'auto',
     fullWidth = false,
     scrollable = true,
+    dragToScroll = true,
     scrollButtons = 'auto',
     allowScrollButtonsMobile = false,
     visibleScrollbar = false,
@@ -153,6 +157,7 @@ const Tabs: React.ForwardRefRenderFunction<HTMLDivElement, TabsProps> = (props, 
       activation,
       fullWidth,
       scrollable,
+      dragToScroll,
       scrollButtons,
       allowScrollButtonsMobile,
       visibleScrollbar,
@@ -171,6 +176,7 @@ const Tabs: React.ForwardRefRenderFunction<HTMLDivElement, TabsProps> = (props, 
       activation,
       fullWidth,
       scrollable,
+      dragToScroll,
       scrollButtons,
       allowScrollButtonsMobile,
       visibleScrollbar,

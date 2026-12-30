@@ -44,6 +44,7 @@ export interface TabsContextValue {
   readonly activation: 'auto' | 'manual';
   readonly fullWidth: boolean;
   readonly scrollable: boolean;
+  readonly dragToScroll: boolean;
   readonly scrollButtons: 'auto' | boolean;
   readonly allowScrollButtonsMobile: boolean;
   readonly visibleScrollbar: boolean;

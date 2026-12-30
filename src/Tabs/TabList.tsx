@@ -4,6 +4,8 @@ import styled from '../ThemeProvider/styled';
 import { css } from '@emotion/react';
 
 import { TabsOrientation, TabsVariant, useTabsContext } from './context';
+import useDragToScroll from '../utils/useDragToScroll';
+import getTabScrollDelta from './getTabScrollDelta';
 import { themeFocusRing } from '../ThemeProvider/tokens';
 
 export type TabListProps = React.HTMLAttributes<HTMLDivElement>;
@@ -52,12 +54,23 @@ const StyledList = styled.div<{
   $variant: TabsVariant;
   $scrollable: boolean;
   $visibleScrollbar: boolean;
+  $canDrag: boolean;
+  $dragging: boolean;
 }>`
   display: flex;
   box-sizing: border-box;
   min-width: 0;
   max-width: 100%;
   gap: 0.25em;
+  cursor: ${({ $canDrag }) => ($canDrag ? 'grab' : 'auto')};
+  ${({ $dragging }) =>
+    $dragging &&
+    css`
+      &,
+      & * {
+        cursor: grabbing !important;
+      }
+    `}
   ${({ $orientation, $scrollable, $visibleScrollbar }) =>
     $orientation === 'vertical'
       ? css`
@@ -106,7 +119,15 @@ const getEnabledTabs = (list: HTMLElement) =>
 
 const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (props, ref) => {
   const messages = useUiMessages();
-  const { children, onKeyDown, onScroll, ...nativeProps } = props;
+  const {
+    children,
+    onKeyDown,
+    onScroll,
+    onPointerDown,
+    onClickCapture,
+    onDragStart,
+    ...nativeProps
+  } = props;
   const {
     orientation,
     variant,
@@ -115,6 +136,7 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
     isUncontrolledEmpty,
     selectInitial,
     scrollable,
+    dragToScroll,
     scrollButtons,
     allowScrollButtonsMobile,
     visibleScrollbar,
@@ -131,6 +153,11 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
     scrollable &&
     (scrollButtons === true || (scrollButtons === 'auto' && scrollState.overflow));
   const listRef = React.useRef<HTMLDivElement | null>(null);
+
+  const drag = useDragToScroll({
+    ref: listRef,
+    enabled: horizontal && scrollable && dragToScroll,
+  });
 
   React.useImperativeHandle(ref, () => listRef.current as HTMLDivElement);
 
@@ -163,59 +190,60 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
   }, []);
 
   const revealTab = React.useCallback(
-    (tab: HTMLElement) => {
+    (tab: HTMLElement, animate = true) => {
       const list = listRef.current;
-      if (!list || !horizontal || !scrollable) {
+      if (!list || !horizontal || !scrollable || list.scrollWidth <= list.clientWidth + 1) {
         return;
       }
+      const tabs = Array.from(list.querySelectorAll<HTMLElement>('[role="tab"]')).filter(
+        item => item.closest('[role="tablist"]') === list,
+      );
+      const index = tabs.indexOf(tab);
+      const rtl = getComputedStyle(list).direction === 'rtl';
+      const previous = tabs[index - 1]?.getBoundingClientRect();
+      const next = tabs[index + 1]?.getBoundingClientRect();
       const bounds = list.getBoundingClientRect();
-      const target = tab.getBoundingClientRect();
-      const delta =
-        target.width > bounds.width
-          ? target.left - bounds.left
-          : target.left < bounds.left
-            ? target.left - bounds.left
-            : target.right > bounds.right
-              ? target.right - bounds.right
-              : 0;
+      const viewport = {
+        left: bounds.left + list.clientLeft,
+        right: bounds.left + list.clientLeft + list.clientWidth,
+        width: list.clientWidth,
+      };
+      const delta = getTabScrollDelta(
+        viewport,
+        tab.getBoundingClientRect(),
+        rtl ? next : previous,
+        rtl ? previous : next,
+        rtl,
+      );
       if (delta) {
-        list.scrollBy({ left: delta, behavior: 'instant' });
+        list.scrollBy({
+          left: delta,
+          behavior:
+            animate && !window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+              ? 'smooth'
+              : 'instant',
+        });
       }
     },
     [horizontal, scrollable],
   );
 
+  // Geometry updates must not reset a position chosen by manual scrolling.
   React.useLayoutEffect(() => {
-    if (!horizontal) {
-      return undefined;
-    }
     const list = listRef.current;
-    if (!list) {
-      return undefined;
-    }
-    const update = () => {
-      updateScrollState();
-      const selected = getEnabledTabs(list).find(
-        tab => tab.getAttribute('aria-selected') === 'true',
-      );
-      if (selected) {
-        revealTab(selected);
-      }
-    };
-    update();
-    const resize = new ResizeObserver(update);
+    if (!horizontal || !list) return undefined;
+    updateScrollState();
+    const resize = new ResizeObserver(updateScrollState);
     const observe = () => {
       resize.disconnect();
       resize.observe(list);
-      if (containerRef.current) {
-        resize.observe(containerRef.current);
-      }
+      if (containerRef.current) resize.observe(containerRef.current);
       Array.from(list.children).forEach(child => resize.observe(child));
     };
     observe();
     const mutation = new MutationObserver(() => {
       observe();
-      update();
+      updateScrollState();
     });
     mutation.observe(list, { childList: true, subtree: true, characterData: true });
 
@@ -223,7 +251,31 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
       resize.disconnect();
       mutation.disconnect();
     };
-  }, [horizontal, value, children, showButtons, updateScrollState, revealTab]);
+  }, [horizontal, children, showButtons, updateScrollState]);
+
+  const lastReveal = React.useRef<{ value: typeof value; tab: HTMLElement } | null>(null);
+  React.useLayoutEffect(() => {
+    const list = listRef.current;
+    if (!list || !horizontal || !scrollable) return;
+    const selected = getEnabledTabs(list).find(tab => tab.getAttribute('aria-selected') === 'true');
+    if (!selected) {
+      lastReveal.current = null;
+
+      return;
+    }
+    // Auto buttons change the viewport width on the initial overflow render.
+    if (
+      scrollButtons === 'auto' &&
+      !showButtons &&
+      containerRef.current &&
+      list.scrollWidth > containerRef.current.clientWidth + 1
+    )
+      return;
+    if (lastReveal.current?.value !== value || lastReveal.current?.tab !== selected) {
+      revealTab(selected, lastReveal.current !== null);
+      lastReveal.current = { value, tab: selected };
+    }
+  });
 
   const scroll = (direction: number) => {
     const list = listRef.current;
@@ -300,7 +352,7 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
 
     const target = tabs[nextIndex];
     target.focus({ preventScroll: true });
-    revealTab(target);
+    if (activation === 'manual' || target.dataset.tabValue === value) revealTab(target);
     if (activation === 'auto' && target.dataset.tabValue !== value) {
       target.click();
     }
@@ -311,11 +363,25 @@ const TabList: React.ForwardRefRenderFunction<HTMLDivElement, TabListProps> = (p
       role="tablist"
       aria-orientation={orientation}
       {...nativeProps}
+      onPointerDown={event => {
+        onPointerDown?.(event);
+        drag.handlers.onPointerDown(event);
+      }}
+      onClickCapture={event => {
+        drag.handlers.onClickCapture(event);
+        if (!event.defaultPrevented) onClickCapture?.(event);
+      }}
+      onDragStart={event => {
+        onDragStart?.(event);
+        if (!event.defaultPrevented) drag.handlers.onDragStart(event);
+      }}
       onKeyDown={handleKeyDown}
       onScroll={event => {
         updateScrollState();
         onScroll?.(event);
       }}
+      $canDrag={horizontal && scrollable && dragToScroll && (scrollState.start || scrollState.end)}
+      $dragging={drag.isDragging}
       $orientation={orientation}
       $variant={variant}
       $scrollable={scrollable}
