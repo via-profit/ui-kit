@@ -96,6 +96,77 @@ describe('usePopper', () => {
       expect(result.current.style).toMatchObject({ left: 70, top: 650 });
     });
 
+    it.each([
+      { edge: 'left', left: 16, expectedLeft: 30 },
+      { edge: 'right', left: 810, expectedLeft: 794 },
+    ])(
+      'flips bottom-fill above the anchor near the $edge viewport edge',
+      ({ left, expectedLeft }) => {
+        anchorRect = rect({
+          top: 700,
+          bottom: 732,
+          left,
+          right: left + 200,
+          width: 200,
+          height: 32,
+        });
+        popperRect = rect({ top: 0, bottom: 210, left: 0, right: 200, width: 200, height: 210 });
+
+        const { result } = setUp({
+          anchorPos: 'bottom-fill',
+          autoFlip: true,
+          viewportMargin: 30,
+          offset: 4,
+        });
+
+        expect(result.current.actualPlacement).toBe('top-fill');
+        expect(result.current.style).toMatchObject({ left: expectedLeft, top: 486, width: 200 });
+        expect(Number(result.current.style?.top) + popperRect.height).toBeLessThan(anchorRect.top);
+      },
+    );
+
+    it.each([
+      { edge: 'left', left: 16, expectedLeft: 30 },
+      { edge: 'right', left: 810, expectedLeft: 794 },
+    ])('flips top-fill below the anchor near the $edge viewport edge', ({ left, expectedLeft }) => {
+      anchorRect = rect({ top: 16, bottom: 48, left, right: left + 200, width: 200, height: 32 });
+      popperRect = rect({ top: 0, bottom: 210, left: 0, right: 200, width: 200, height: 210 });
+
+      const { result } = setUp({
+        anchorPos: 'top-fill',
+        autoFlip: true,
+        viewportMargin: 30,
+        offset: 4,
+      });
+
+      expect(result.current.actualPlacement).toBe('bottom-fill');
+      expect(result.current.style).toMatchObject({ left: expectedLeft, top: 52, width: 200 });
+      expect(Number(result.current.style?.top)).toBeGreaterThan(anchorRect.bottom);
+    });
+
+    it.each([
+      { edge: 'left', left: 16, expectedLeft: 30 },
+      { edge: 'right', left: 810, expectedLeft: 794 },
+    ])(
+      'keeps a fitting preferred side after horizontal adjustment at the $edge edge',
+      ({ left, expectedLeft }) => {
+        anchorRect = rect({
+          top: 200,
+          bottom: 232,
+          left,
+          right: left + 200,
+          width: 200,
+          height: 32,
+        });
+        popperRect = rect({ top: 0, bottom: 210, left: 0, right: 200, width: 200, height: 210 });
+
+        const { result } = setUp({ anchorPos: 'bottom-fill', autoFlip: true, viewportMargin: 30 });
+
+        expect(result.current.actualPlacement).toBe('bottom-fill');
+        expect(result.current.style).toMatchObject({ left: expectedLeft, top: 232, width: 200 });
+      },
+    );
+
     it('flips left to right near the left edge', () => {
       anchorRect = rect({ top: 100, bottom: 120, left: 5, right: 45, width: 40, height: 20 });
 
